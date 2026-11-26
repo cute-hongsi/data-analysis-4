@@ -29,8 +29,8 @@ for i in range(1, 6):
 n = 5
 for i in range(n, 0, -1):
     print("*" * i)
-# range(끝) <-
-# range(시작, 끝)
+# range(끝)
+# range(시작, 끝) <- 끝 값 포함 안함
 # range(시작, 끝, 간격)
 
 for i in range(1, n + 1):
