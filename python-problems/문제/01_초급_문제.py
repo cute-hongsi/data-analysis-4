@@ -12,6 +12,7 @@
 # =====================================================================
 
 import os
+
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
 # 위 두 줄은 이미 써 뒀습니다. 지우지 마세요.
 # data 폴더를 작업 폴더로 잡아 줍니다. (import 는 1-19 에서 배웁니다)
@@ -39,7 +40,9 @@ total = 48500
 people = 3
 
 # TODO: 여기에 코드를 쓰세요
-
+print("그냥 나누기:", total / people)
+print("한 사람당:", int(total / people))
+print("남는 금액:", total - int(total / people) * people)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -73,7 +76,8 @@ pen_price = 900
 pen_count = 5
 
 # TODO: 여기에 코드를 쓰세요
-
+print(f"머그 {mug_price} {mug_price * mug_count:>8}")
+print(f"노트{note_price * note_count:>}")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
