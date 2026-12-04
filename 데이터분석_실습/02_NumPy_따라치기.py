@@ -337,7 +337,11 @@ print(nums)
 #   print(big_list)
 #   print("개수:", len(big_list))
 # ↓ 여기에 직접 쳐 보세요
-
+cur_list = [15.4, 18.6, 62.4, 18.3, 64]
+big_list = []
+for c in cur_list:
+    if c > 50:
+        big_list.append(c)
 
 # 기대 결과:
 #   [62.48, 64.48]
@@ -350,18 +354,35 @@ print(nums)
 #   print(big)
 #   print(cur[big])
 # ↓ 여기에 직접 쳐 보세요
-
+cur = np.array(cur_list)
+big = cur > 50
+print(big)
+print(cur[big])
 
 # 기대 결과:
 #   [False False  True False  True]
 #   [62.48 64.48]
 # 💡 if c > 50 → big = cur > 50, append(c) → cur[big] 이에요.
+#
+# 💡 cur[big] 이 왜 [62.48 64.48] 이 되나요? (공부하며 나온 질문 - 가이드 Q&A Q5)
+#   big 에는 자리마다 판정한 True/False 가 담겨 있어요. 대괄호에 이걸 넣으면
+#   True 인 자리의 값만 골라서 "새 배열"로 만들어 줘요.
+#
+#     자리        0      1      2      3      4
+#     cur       15.44  18.69  62.48  18.37  64.48
+#     big       False  False  True   False  True
+#     cur[big]                62.48         64.48   → [62.48 64.48]
+#
+#   - True/False 를 직접 넣어도 같아요: cur[[False, False, True, False, True]] → [62.48 64.48]
+#   - cur 는 그대로예요. 지우는(remove) 게 아니라 골라서 새로 만드는 거예요.
+#     남겨 두려면 picked = cur[big] 처럼 변수에 담아요. print(cur) 하면 5개 그대로 나와요.
+#   - 내 숫자를 줄여 쳤다면(62.4, 64 등) 결과도 그 숫자로 나와요. 64 는 64. 로 보여요(64.0).
 
 # [K6-3] 하려는 일: 고른 개수를 세요.
 # 쳐 볼 코드:
 #   print(big.sum())
 # ↓ 여기에 직접 쳐 보세요
-
+print(big.sum())
 
 # 기대 결과:
 #   2
