@@ -5,8 +5,8 @@
 > - 미리보기만 보기: `Ctrl + Shift + V`
 
 > 실습 파일: [`../데이터분석/03_NumPy_센서데이터와_이상탐지.py`](../데이터분석/03_NumPy_센서데이터와_이상탐지.py)
-> 교재 단원: 11단원
-> 예상 시간: 5~6시간 (앞 절반 0~6번, 뒤 절반 7~15번으로 나눠서 두 번에 하세요)
+> 교재 단원: 11단원 (파일 번호 03 + 8)
+> 예상 시간: 5~6시간 (두 번에 나눠요. 1회차 0~6번 + 실습 ①, 2회차 7~15번 + 실습 ②)
 
 ---
 
@@ -14,9 +14,9 @@
 
 이 단원이 끝났을 때 아래 세 문장을 내 말로 설명할 수 있으면 성공이에요.
 
-1. **빈 칸(`nan`)은 오류 없이 계산을 망쳐요.** 하나만 섞여도 평균이 `nan`이 돼요. `np.isnan`으로 찾고, `np.nanmean`으로 피해요. 피할 때는 "몇 개로 나눈 평균인지"를 꼭 봐요.
-2. **센서마다 자(값의 크기)가 달라요.** 진동은 0.5, 전력은 57이에요. Z-score로 같은 자 위에 올려놓고 "평균에서 표준편차 3개보다 멀면 수상하다"로 골라요.
-3. **이상한 값은 자기가 평균과 표준편차를 끌어올려 자기를 숨겨요.** 그래서 잡힌 것을 빼고 다시 재거나, 사분위수라는 다른 자로 한 번 더 재서 검산해요.
+1. **빈 칸(`nan`) 하나가 계산 전체를 `nan`으로 만들어요.** 오류도 안 나요. `np.isnan`으로 찾고 `np.nanmean`으로 피하고, 피했으면 **몇 개로 나눈 평균인지** 확인해요.
+2. **센서마다 값의 크기가 달라서 같은 기준을 그대로 쓰면 안 돼요.** 진동은 0.5, 전력은 57 근처예요. Z-score `(값 - 평균) / 표준편차`로 바꾸면 같은 기준(3)을 쓸 수 있어요.
+3. **크게 튄 값은 표준편차를 키워서 다른 튄 값을 가려요.** 그래서 잡힌 값을 빼고 다시 재거나, 사분위수라는 다른 방법으로 한 번 더 재서 맞춰 봐요.
 
 나머지는 이 세 가지를 보여 주기 위한 장면이에요. 처음엔 다 이해하지 못해도 괜찮아요.
 
@@ -24,29 +24,29 @@
 
 ## 이 단원의 이야기 (5분)
 
-실습 파일은 공장 센서 파일 두 개를 받아서 "몇 번째 사이클이 수상한가"를 숫자로 찾아내는 이야기예요.
+02에서는 가공기 기록 40줄 하나로 NumPy 기본기를 익혔어요. 이 단원은 공장 센서 파일 두 개를 받아서 **"몇 번째 사이클이 수상한가"** 를 숫자로 찾아요.
 
 ```
-① 따로 읽은 센서 4개를 표 하나로 묶는다 (0~3번)
+① 따로 읽은 센서들을 표 하나로 묶는다 - column_stack (0~3번)
   ↓
-② 빈 칸이 있는 파일을 읽는다 - nan 이 생긴다 (4번)
+② 빈 칸이 있는 파일을 읽는다 - genfromtxt, 빈 칸은 nan (4번)
   ↓
-③ nan 이 평균을 망친다. 찾고, 피해서 잰다 (5~6번, 실습 ①)
+③ nan 이 평균을 망친다 - 찾고(isnan), 피해서 잰다(nanmean) (5~6번, 실습 ①)
   ↓
-④ 센서마다 자가 달라서 그대로는 비교가 안 된다 (7번)
+④ 센서마다 값의 크기가 달라 같은 기준이 안 통한다 (7번)
   ↓
-⑤ 자를 맞춘다 - 정규화와 표준화(Z-score) (8번)
+⑤ 크기를 맞춘다 - 정규화, 표준화(Z-score) (8번)
   ↓
-⑥ Z 가 3 을 넘으면 수상하다 (9번)
+⑥ |Z| 가 3 을 넘으면 수상하다 (9번)
   ↓
-⑦ 그런데 큰 이상치가 자기를 숨긴다! 빼고 다시 재기, 사분위수 (10~11번)
+⑦ 그런데 크게 튄 값이 다른 값을 가린다 - 빼고 다시 재기, 사분위수 (10~11번, 가장 중요)
   ↓
 ⑧ 흐름(이동평균)과 급변(차분)을 본다 (12~13번)
   ↓
-⑨ 센서 여러 개의 판정을 모아 정답 칸(status)과 맞춰 본다 (14번)
+⑨ 센서 여러 개의 판정을 모아서 정답 칸(status)과 맞춰 본다 (14번)
 ```
 
-15번은 "NumPy가 정말 for 문보다 빠른가"를 시간으로 재 보는 덤이에요.
+15번은 02에서 미뤄 둔 "NumPy가 정말 for보다 빠른가"를 시간으로 재 봐요.
 
 ---
 
@@ -54,120 +54,89 @@
 
 ### 이 가이드로 공부하는 법
 
-- **이 가이드만 읽어도 돼요.** 실습 파일(`../데이터분석/03_NumPy_센서데이터와_이상탐지.py`)을 열거나 따라 칠 필요는 없어요. 실습 파일의 섹션별 내용과 결과는 아래 **"실습 파일 내용 정리"** 에 모아 뒀어요.
-- 작은 예시는 궁금하면 직접 실행해 봐도 돼요. 새 `.py` 파일에 붙여 넣고 ▶ 버튼을 눌러요. 터미널에서 실행할 때는 `python` 대신 **`py`** 로 쳐요.
+- **02를 끝까지 보고 오세요.** 이 단원은 02의 K3(`shape`), K4(`loadtxt`), K5(`[행, 열]`), K6(조건으로 고르기), K7(평균·중앙값·표준편차), K8(`axis`)을 계속 써요. 각 K에서 짧게 다시 보여 주지만, 처음 보는 거라면 02를 먼저 보는 게 빨라요.
+- **이 가이드만 읽어도 돼요.** 실습 파일(`../데이터분석/03_NumPy_센서데이터와_이상탐지.py`)을 열거나 따라 칠 필요는 없어요. 섹션별 내용과 결과는 아래 **"실습 파일 내용 정리"** 에 모아 뒀어요.
+- 손으로 쳐 보고 싶으면 **`데이터분석_실습/03_NumPy_따라치기.py`** 를 이 가이드와 나란히 띄우고 K마다 따라 쳐요. 쓰는 법은 그 파일 맨 위에 있어요.
 - 다 읽었으면 확인 문제 **`데이터분석_실습/03_NumPy_센서데이터와_이상탐지_문제.py`** 를 풀어요. 푸는 법은 [00_시작하기의 "확인 문제 푸는 법"](00_시작하기.md#확인-문제-푸는-법)에 있어요.
 
-### 화면 설정 한 줄 - `np.set_printoptions`
+### 맨 위 두 줄 - 화면 설정
 
-실습 파일 맨 위에 이 줄이 있어요. 배열을 화면에 찍을 때 **소수 둘째 자리까지만 보여 주라**는 설정이에요.
+실습 파일 맨 위에 02와 같은 `import numpy as np`가 있고, 바로 아래 이 줄이 있어요.
 
 ```python
 import numpy as np
 
 x = np.array([0.0044, 1 / 3, 6170.0])
 print(x)
-np.set_printoptions(precision=2, suppress=True)
-print(x)
-print("%.4f" % x[0])
 ```
 
 결과:
 
 ```
 [4.40000000e-03 3.33333333e-01 6.17000000e+03]
+```
+
+자리 수가 크게 다른 값이 섞이면 이렇게 지수 표기(02 K4)로 나와요. 읽기 어려워요. 그래서 실습 파일은 맨 위에서 **화면에 찍는 모양**을 정해 둬요.
+
+```python
+np.set_printoptions(precision=2, suppress=True)
+print(x)
+```
+
+결과:
+
+```
 [   0.      0.33 6170.  ]
+```
+
+- `precision=2` = 소수 **둘째 자리까지만** 보여 줘요.
+- `suppress=True` = 지수 표기를 꺼요 (02 K4에서 본 설정이에요).
+
+읽기는 편해졌는데, 0.0044가 **`0.`** 으로 보여요. 값이 바뀐 걸까요?
+
+```python
+print(x[0])
+print("%.4f" % x[0])
+```
+
+결과:
+
+```
+0.0044
 0.0044
 ```
 
-- 설정 전에는 `4.4e-03`(= 0.0044) 같은 어려운 표기가 나와요.
-- 설정 후에는 보기 편해져요. 그런데 `0.0044`가 **`0.`** 으로 보여요.
-- **보이는 것만 바뀌고 값은 그대로예요.** 의심되면 `"%.4f" % 값`으로 다시 찍어 보세요. (`%.4f`는 "소수 넷째 자리까지 보여 줘"라는 뜻이에요.)
+**보이는 것만 바뀌고 값은 그대로예요.** 배열을 통째로 찍을 때만 둘째 자리에서 잘려 보여요. 의심되면 값 하나를 꺼내 찍거나 `"%.4f" % 값`으로 찍어요. 실습 파일 8번에서 이 일이 실제로 일어나요.
 
-이 가이드의 작은 예시 중 소수가 길게 나오는 것에는 이 줄을 넣었어요.
+> 💡 **이 가이드의 코드는 전부 이 설정을 켠 상태에서 실행했어요.** 그래서 K마다 첫 칸에 `import numpy as np`와 `np.set_printoptions(precision=2, suppress=True)` 두 줄을 넣었어요. 따라 칠 때도 이 두 줄부터 쳐요.
 
-### 02 단원에서 빌려 오는 4가지 (짧은 복습)
+### 실습 파일에 자주 나오는 `%` 서식
 
-02 단원을 잘 기억하지 못해도 괜찮아요. 이 단원에서 쓰는 것만 다시 볼게요.
-
-**①② `np.array`와 번호로 꺼내기** - 배열은 숫자 묶음을 한꺼번에 계산하는 NumPy의 그릇이에요. 꺼내는 법은 리스트와 똑같아요. 번호는 0부터, `-1`은 맨 끝이에요.
+실습 파일은 `print("평균 %.2f / 시점 %d" % (값1, 값2))` 모양을 많이 써요. 글자 속 `%` 자리에 뒤의 값을 차례로 끼워 넣는 방법이에요.
 
 ```python
-import numpy as np
-
-a = np.array([35.3, 35.4, 57.8])   # 리스트를 배열로
-print(a)
-print(a.shape, a.size)
-print(a[0], a[-1])      # 첫 번째, 마지막
-print(a[:2])            # 앞 2개
-print(a[-2:])           # 뒤 2개
+print("평균 %.2f / 시점 %d" % (201.2136, 50.0))
 ```
 
 결과:
 
 ```
-[35.3 35.4 57.8]
-(3,) 3
-35.3 57.8
-[35.3 35.4]
-[35.4 57.8]
+평균 201.21 / 시점 50
 ```
 
-`shape`는 모양, `size`는 값의 전체 개수예요. `(3,)`은 "3개가 한 줄로 늘어선 1차원"이라는 뜻이에요. 쉼표 뒤가 비어 있으면 1차원이에요.
-
-**③ 2차원 표에서 꺼내기** - `[줄, 칸]` 순서로 써요. `:`는 "전부"예요.
-
-```python
-import numpy as np
-
-t = np.array([[1, 35.3, 0.52],
-              [2, 35.4, 0.52],
-              [3, 57.8, 0.91]])
-print(t.shape)
-print(t[1])        # 1번 줄 전체
-print(t[:, 1])     # 모든 줄의 1번 칸 = 1번 열
-print(t[2, 1])     # 2번 줄 1번 칸
-```
-
-결과:
-
-```
-(3, 3)
-[ 2.   35.4   0.52]
-[35.3 35.4 57.8]
-57.8
-```
-
-`t[:, 1]`은 "모든 줄(`:`)에서 1번 칸"이라서 **세로 한 줄(열)** 이에요. 실습 파일의 `cool[:, 2]`(진동 열)가 이 모양이에요.
-
-**④ 묶음 계산 (브로드캐스팅)** - 배열에 숫자 하나를 빼면 **모든 값에서** 빠져요. for 문이 필요 없어요.
-
-```python
-import numpy as np
-
-a = np.array([35.3, 35.4, 57.8])
-print(a - 35)           # 모든 값에서 35를 빼요
-print(a * 2)            # 모든 값을 2배로
-print(a.mean())         # 평균 하나
-print(a - a.mean())     # 모든 값에서 평균을 빼요
-```
-
-결과:
-
-```
-[ 0.3  0.4 22.8]
-[ 70.6  70.8 115.6]
-42.833333333333336
-[-7.53333333 -7.43333333 14.96666667]
-```
-
-마지막 줄 `a - a.mean()`이 이 단원에서 계속 나와요. "값마다 평균에서 얼마나 떨어졌나"예요.
-
-> 💡 02 단원의 나머지 두 가지(조건으로 고르기, `axis`)는 이 단원에서 워낙 많이 써서 아래 K3, K5에서 처음부터 다시 설명해요.
+| 표시 | 뜻 | 01의 f-string으로 쓰면 |
+|---|---|---|
+| `%.2f` | 소수 둘째 자리까지 | `{x:.2f}` |
+| `%9.2f` | 9칸을 잡고 소수 둘째 자리까지 | `{x:9.2f}` |
+| `%d` | 정수 (소수점 아래는 버려요) | `{int(x)}` |
+| `%s` | 글자 (배열도 그대로 찍혀요) | `{s}` |
+| `%-10s` | 10칸을 잡고 왼쪽에 붙인 글자 | `{s:<10}` |
 
 ### 오늘 쓰는 데이터
 
-**① `data/11_diecasting_series.csv`** - 다이캐스팅(쇳물을 틀에 부어 찍어 내는 설비). 50줄, 5칸, 빈 칸 없음, 열 이름 한글.
+파일 두 개를 써요. 둘 다 `data` 폴더에 있고, 둘 다 단위가 적혀 있지 않아요.
+
+**① `data/11_diecasting_series.csv`** - 다이캐스팅(녹인 금속을 틀에 부어 찍어 내는 설비). 50줄 5칸, 빈 칸 없음, 열 이름 한글.
 
 | 시점 | 사이클타임 | 실린더압력 | 주조압력 | 형체력 |
 |---|---|---|---|---|
@@ -179,10 +148,10 @@ print(a - a.mean())     # 모든 값에서 평균을 빼요
 | 49 | 36.1 | 264.0 | 595.0 | 372.0 |
 | 50 | 6170.0 | 108.0 | 525.0 | 237.0 |
 
-- 사이클타임이 20 근처였다가 끝쪽에서 **6170**까지 튀어요. 10번의 주인공이에요.
-- 1~3번, 10·11번, 실습 ②에서 써요.
+- 사이클타임이 20 근처였다가 끝쪽에서 652.3, 1885.3, **6170**까지 튀어요. 10번의 주인공이에요.
+- 1~3번, 10~11번, 실습 ②에서 써요.
 
-**② `data/11_hydraulic_cooler.csv`** - 유압 쿨러(기름을 식히는 장치). 50줄, 6칸, **빈 칸 6개**, 열 이름 영어.
+**② `data/11_hydraulic_cooler.csv`** - 유압 쿨러(기계 속 기름을 식히는 장치). 50줄 6칸, **빈 칸 6개**, 열 이름 영어.
 
 | cycle | oil_temperature | vibration | cooling_efficiency | cooling_power | status |
 |---|---|---|---|---|---|
@@ -191,292 +160,738 @@ print(a - a.mean())     # 모든 값에서 평균을 빼요
 | ... | ... | ... | ... | ... | ... |
 | 6 | 35.3 | **(빈 칸)** | 47.10 | 58.52 | 0 |
 | ... | ... | ... | ... | ... | ... |
+| 46 | 38.9 | 0.538 | 47.77 | 58.41 | 0 |
 | 47 | 57.8 | 0.910 | 19.20 | 59.01 | 1 |
 | 50 | 57.9 | 0.960 | 19.00 | 59.57 | 1 |
 
-- 열 뜻: 기름 온도 · 진동 · 냉각 효율 · 냉각 전력 · 상태.
-- `status`는 **정답 칸**이에요. 고장이면 1이에요. 47~50번 네 줄만 1이에요. 14번에서 "내가 찾은 게 맞았나" 채점할 때 써요.
-- 진동(vibration) 열에만 빈 칸이 6개 있어요.
+- 열 뜻: 사이클 번호 · 기름 온도 · 진동 · 냉각 효율 · 냉각 전력 · 상태.
+- **빈 칸은 진동(vibration) 열에만** 6개 있어요.
+- `status`는 **정답 칸**이에요. 고장이면 1이고, 47~50번 네 줄만 1이에요. 14번에서 "내가 찾은 게 맞았나" 채점할 때 써요.
 - 4~9번, 실습 ①, 12~14번에서 써요.
-- 두 파일 모두 단위가 적혀 있지 않아요.
 
-열 번호 (코드에서 자주 나와요):
+열 번호 (코드에서 `usecols=번호`, `cool[:, 번호]`로 자주 나와요):
 
 | 번호 | 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
 | 다이캐스팅 | 시점 | 사이클타임 | 실린더압력 | 주조압력 | 형체력 | - |
 | 유압쿨러 | cycle | oil_temperature | **vibration** | cooling_efficiency | cooling_power | status |
 
+실습 파일은 열마다 짧은 영어 변수 이름을 붙여 써요.
+
+| 변수 | 뜻 | 변수 | 뜻 |
+|---|---|---|---|
+| `tick` | 다이캐스팅 시점 | `cycle` | 유압쿨러 사이클 번호 |
+| `ct` | 사이클타임 | `oil` | 기름 온도 |
+| `cyl` | 실린더압력 | `vib` | 진동 (빈 칸 있음) |
+| `inj` | 주조압력 | `eff` | 냉각 효율 |
+| `clamp` | 형체력 | `power` | 냉각 전력 |
+| `sensors` | 위 네 개를 묶은 `(50, 4)` | `status` | 고장이면 1 |
+
 ---
 
 ## 핵심 코드 풀어 보기
 
-실습 파일에서 계속 반복되는 코드 모양은 8개예요. 하나씩 **작은 예시로 먼저** 보고, 그다음 실습 파일의 진짜 코드를 봐요.
+실습 파일 1900줄에서 계속 반복되는 코드 모양은 8개예요. K1~K8 모두 02와 같은 순서로 봐요.
 
-아래 작은 예시는 전부 따로 복사해서 실행할 수 있고, 적힌 결과는 실제로 실행해서 확인한 거예요.
+1. **하려는 일** - 데이터로 무엇을 알고 싶은지 한 문장
+2. **01 방식** - 01에서 쓰던 for·if로 해 보고, 결과를 봐요
+3. **NumPy 방식** - 같은 일을 NumPy로 해 보고, 결과를 봐요
+4. **나란히 비교** - 무엇이 무엇으로 바뀌었는지 표로 봐요
+5. **따라가기** - 한 바퀴씩(for), 한 자리씩(배열) 표로 따라가요
+6. **실습 파일의 진짜 코드** - 실습 파일에서 그 모양이 어떻게 나오는지 봐요
 
-### K1. 파일을 숫자 표로 읽기 - `np.loadtxt` / `np.genfromtxt`
+코드 칸 하나에는 새로 배우는 것이 하나만 있어요. 적힌 결과는 전부 실제로 실행해서 나온 거예요 (NumPy 2.5.4).
 
-**왜 필요해요?** 01 단원에서는 `csv.reader`로 읽고 `float()`로 하나씩 바꿨어요. NumPy는 **읽으면서 바로 숫자 배열**로 만들어 줘요.
+> 💡 **같은 K 안의 코드 칸은 이어서 실행한 결과예요.** 앞 칸에서 만든 변수를 뒤 칸에서 그대로 써요. 한 칸만 따로 실행해 보고 싶으면, 그 K의 앞 칸들을 같이 붙여 넣어요.
 
-작은 예시. 파일 대신 "글자 줄 목록"을 넣어도 똑같이 읽어서, 연습용으로 이렇게 써 볼게요.
+> 💡 오류가 나는 칸의 결과는 **오류 메시지의 마지막 줄**만 적었어요. 실제 화면에는 그 위에 `Traceback ...`으로 시작하는 몇 줄이 더 나와요.
+
+### K1. 파일을 숫자 표로 읽기 - `loadtxt`(복습)와 `genfromtxt`(빈 칸)
+
+**하려는 일 ①:** 다이캐스팅 파일에서 사이클타임 열(1번 칸)만 숫자로 꺼내고 싶어요. 02 K4의 복습이에요.
+
+파일 대신 글자 몇 줄로 먼저 연습해요. 파일을 열면 이런 줄들이 나와요.
 
 ```python
-import numpy as np
-
-# 파일 대신 "글자 줄 목록"을 넣어도 똑같이 읽어요 (연습용)
-lines = ["시점,온도,압력",
-         "1,35.3,214",
-         "2,35.4,218",
-         "3,57.8,108"]
-
-t = np.loadtxt(lines, delimiter=",", skiprows=1)
-print(t)
-print(t.shape)
-
-temp = np.loadtxt(lines, delimiter=",", skiprows=1, usecols=1)
-print(temp, temp.shape)
+lines = [
+    "시점,사이클타임,실린더압력",
+    "1,20.7,214.0",
+    "2,20.6,214.0",
+    "3,20.9,218.0",
+]
+print(len(lines))
 ```
 
 결과:
 
 ```
-[[  1.   35.3 214. ]
- [  2.   35.4 218. ]
- [  3.   57.8 108. ]]
-(3, 3)
-[35.3 35.4 57.8] (3,)
+4
 ```
 
-괄호 안의 손잡이(옵션)를 하나씩 보면:
+**01 방식 - csv.reader + next + for + float**
 
-| 손잡이 | 뜻 |
-|---|---|
-| `delimiter=","` | 칸을 나누는 글자는 쉼표 |
-| `skiprows=1` | 첫 줄(열 이름)은 숫자가 아니니 건너뛰기. 안 건너뛰면 오류 |
-| `usecols=1` | 1번 칸만 읽기. 그러면 1차원 `(3,)`이 돼요 |
-| `encoding="utf-8-sig"` | 진짜 파일을 읽을 때 붙여요. 한글을 제대로 읽고, 맨 앞의 숨은 글자(BOM)를 떼요 |
+```python
+import csv
 
-**빈 칸이 있으면?** `loadtxt`는 멈추고, `genfromtxt`는 그 자리에 `nan`을 넣고 끝까지 읽어요.
+r = csv.reader(lines)          # 줄마다 쉼표로 잘라 주는 도구
+header = next(r)               # 첫 줄(열 이름)만 꺼내요
+ct_list = []
+for row in r:                  # 남은 줄을 하나씩 꺼내 row라고 불러요
+    ct_list.append(float(row[1]))   # 1번 칸(사이클타임)을 숫자로 바꿔 담아요
+print(ct_list)
+```
+
+결과:
+
+```
+[20.7, 20.6, 20.9]
+```
+
+**NumPy 방식 - `np.loadtxt` 한 줄**
 
 ```python
 import numpy as np
+np.set_printoptions(precision=2, suppress=True)
 
-lines = ["cycle,vibration",
-         "1,0.52",
-         "2,",          # 빈 칸!
-         "3,0.56"]
+ct = np.loadtxt(lines, delimiter=",", skiprows=1, usecols=1)
+print(ct)
+```
 
-try:
-    np.loadtxt(lines, delimiter=",", skiprows=1)
-except ValueError as e:
-    print("loadtxt 오류:", e)
+결과:
 
-t = np.genfromtxt(lines, delimiter=",", skip_header=1)
+```
+[20.7 20.6 20.9]
+```
+
+| 01 방식 | `np.loadtxt`에서 | 뜻 |
+|---|---|---|
+| `csv.reader(lines)` | `delimiter=","` | 칸을 나누는 글자는 쉼표 |
+| `header = next(r)` | `skiprows=1` | 맨 위 1줄(열 이름)을 건너뛰어요 |
+| `row[1]` | `usecols=1` | 1번 칸만 읽어요 (0부터 세요) |
+| `for` + `float()` + `append` | (알아서 해요) | 숫자로 바꿔 모으는 것까지 해 줘요 |
+
+여기까지는 02 K4와 같아요. 이 단원에서 새로운 건 **빈 칸**이에요.
+
+---
+
+**하려는 일 ②:** 유압쿨러 파일처럼 **빈 칸이 있는 파일**을 읽고 싶어요.
+
+빈 칸이 있는 글자 줄을 만들어요. 6번 줄의 진동 칸이 비어 있어요.
+
+```python
+gap_lines = [
+    "cycle,vibration",
+    "5,0.509",
+    "6,",
+    "7,0.514",
+]
+print(gap_lines[2].split(","))
+```
+
+결과:
+
+```
+['6', '']
+```
+
+쉼표 뒤가 `''`(빈 글자)예요.
+
+**01 방식 - `float('')`는 안 돼요 (01 K7)**
+
+01에서 빈 칸을 `float()`로 바꾸다 멈췄던 장면이에요.
+
+```python
+print(float(""))
+```
+
+결과 (오류 메시지의 마지막 줄):
+
+```
+ValueError: could not convert string to float: ''
+```
+
+**NumPy 방식 ① - `loadtxt`도 멈춰요**
+
+```python
+print(np.loadtxt(gap_lines, delimiter=",", skiprows=1))
+```
+
+결과 (오류 메시지의 마지막 줄):
+
+```
+ValueError: could not convert string '' to float64 at row 1, column 2.
+```
+
+같은 이유예요. "row 1, column 2의 `''`를 소수로 바꿀 수 없다"는 뜻이에요.
+
+| 메시지 속 번호 | 세는 법 | 이 예시에서 |
+|---|---|---|
+| `row 1` | 열 이름 줄을 **뺀** 데이터 줄을 **0부터** | 0번 = `5,0.509`, 1번 = `6,` |
+| `column 2` | 칸을 **1부터** | 1번째 = cycle, 2번째 = vibration |
+
+두 번호를 세는 법이 서로 달라요. 헷갈리면 이 표를 보세요.
+
+**NumPy 방식 ② - `genfromtxt`는 빈 칸에 `nan`을 넣고 끝까지 읽어요**
+
+```python
+t = np.genfromtxt(gap_lines, delimiter=",", skip_header=1)
 print(t)
 ```
 
 결과:
 
 ```
-loadtxt 오류: could not convert string '' to float64 at row 1, column 2.
-[[1.   0.52]
- [2.    nan]
- [3.   0.56]]
+[[5.   0.51]
+ [6.    nan]
+ [7.   0.51]]
 ```
 
-- 오류 메시지 뜻: "row 1, column 2의 `''`(빈 글자)를 소수로 바꿀 수 없었다".
-- `row`는 열 이름 줄을 뺀 데이터 줄을 **0부터** 센 번호, `column`은 **1부터** 센 번호예요. 헷갈리게 서로 달라요.
-- `nan`은 "여기 값이 없어요"라는 표시예요 (K4에서 자세히).
+빈 칸 자리에 `nan`이 들어갔어요. `nan`은 "여기 값이 없어요"라는 표시예요 (K4에서 자세히 봐요).
 
-> ⚠️ 첫 줄 건너뛰는 손잡이 이름이 달라요. `loadtxt`는 `skiprows`, `genfromtxt`는 `skip_header`. 바꿔 쓰면 `TypeError: ... unexpected keyword argument`가 나요.
+**나란히 비교**
+
+| | `np.loadtxt` | `np.genfromtxt` |
+|---|---|---|
+| 빈 칸을 만나면 | `ValueError`로 멈춰요 | 그 자리에 `nan`을 넣고 계속 읽어요 |
+| 첫 줄 건너뛰기 | `skiprows=1` | `skip_header=1` (이름이 달라요) |
+| 언제 써요 | 빈 칸이 없는 파일 (다이캐스팅) | 빈 칸이 있는 파일 (유압쿨러) |
+
+건너뛰기 손잡이 이름을 바꿔 쓰면 오류가 나요.
+
+```python
+print(np.genfromtxt(gap_lines, delimiter=",", skiprows=1))
+```
+
+결과 (오류 메시지의 마지막 줄):
+
+```
+TypeError: genfromtxt() got an unexpected keyword argument 'skiprows'
+```
+
+"genfromtxt는 `skiprows`라는 손잡이를 모른다"는 뜻이에요. `skip_header`로 바꿔요.
+
+**진짜 파일은 이렇게 읽어요.** 02처럼 `DATA`로 data 폴더를 찾아요.
+
+```python
+import os
+
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+COOL = os.path.join(DATA, "11_hydraulic_cooler.csv")
+
+cool = np.genfromtxt(COOL, delimiter=",", skip_header=1, encoding="utf-8-sig")
+print(cool.shape)
+vib = cool[:, 2]          # 2번 칸 = 진동 (02 K5의 [:, 열])
+print(vib[:8])
+```
+
+결과 (`데이터분석` 또는 `데이터분석_실습` 폴더 안의 파일로 실행했을 때):
+
+```
+(50, 6)
+[0.52 0.52 0.56 0.52 0.51  nan 0.51 0.52]
+```
+
+- 50줄 6칸을 끝까지 읽었어요. 진동의 6번째 값(cycle 6)이 `nan`이에요.
+- `encoding="utf-8-sig"`는 01·02에서 본 것처럼 파일 맨 앞의 숨은 글자(BOM)를 떼 줘요. 유압쿨러 파일에는 BOM이 있어요 (실습 파일 0번).
 
 실습 파일의 진짜 코드 (1번, 4번 섹션):
 
 ```python
 ct = np.loadtxt(DIE, delimiter=",", skiprows=1, usecols=1, encoding="utf-8-sig")
+...
 cool = np.genfromtxt(COOL, delimiter=",", skip_header=1, encoding="utf-8-sig")
 vib = cool[:, 2]
 ```
 
-1번은 같은 파일을 `usecols`만 0~4로 바꿔 다섯 번 읽어요. 4번은 빈 칸이 있는 유압쿨러를 `genfromtxt`로 통째로 읽고, `cool[:, 2]`로 진동 열을 꺼내요.
+- 1번은 같은 다이캐스팅 파일을 `usecols`만 0~4로 바꿔 **다섯 번** 읽어서 `tick`, `ct`, `cyl`, `inj`, `clamp` 다섯 변수를 만들어요. 일부러 흩어 놓고 K2에서 묶는 장면을 보려는 거예요.
+- 4번은 같은 유압쿨러 파일을 `loadtxt`로 먼저 읽어 보고(`row 5, column 3`에서 멈춤), `genfromtxt`로 다시 읽어요. `row 5`는 0부터 세니까 cycle 6번 줄, `column 3`은 1부터 세니까 세 번째 칸(vibration)이에요.
 
-### K2. 배열 묶기 - `np.column_stack` (그리고 `vstack`·`hstack`)
+### K2. 따로 있는 배열을 표 하나로 묶기 - `column_stack` · `vstack` · `hstack`
 
-**왜 필요해요?** 센서를 하나씩 읽으면 변수가 4개로 흩어져요. 종목마다 따로 적던 기록 공책을 **표 한 장**으로 옮겨 적는 일이에요.
+**하려는 일 ①:** 따로 읽은 사이클타임 3개와 실린더압력 3개를, 줄은 시점·칸은 센서인 표 하나로 만들고 싶어요.
+
+**01 방식 - 같은 자리끼리 짝지어 한 줄씩 담기**
 
 ```python
-import numpy as np
+ct_list = [20.7, 20.6, 20.9]       # 사이클타임 (시점 1, 2, 3)
+cyl_list = [214.0, 214.0, 218.0]   # 실린더압력 (시점 1, 2, 3)
 
-a = np.array([1.0, 2.0, 3.0])
-b = np.array([10.0, 20.0, 30.0])
-
-print(np.column_stack([a, b]))
-print(np.column_stack([a, b]).shape)
-print(np.vstack([a, b]))
-print(np.vstack([a, b]).shape)
-print(np.hstack([a, b]))
-print(np.hstack([a, b]).shape)
+rows = []
+for i in range(3):                         # 자리 번호 0, 1, 2
+    rows.append([ct_list[i], cyl_list[i]]) # 같은 자리 값 두 개를 한 줄로
+print(rows)
 ```
 
 결과:
 
 ```
-[[ 1. 10.]
- [ 2. 20.]
- [ 3. 30.]]
+[[20.7, 214.0], [20.6, 214.0], [20.9, 218.0]]
+```
+
+| 바퀴 | `i` | `ct_list[i]` | `cyl_list[i]` | 담은 줄 |
+|---|---|---|---|---|
+| 1 | 0 | 20.7 | 214.0 | `[20.7, 214.0]` |
+| 2 | 1 | 20.6 | 214.0 | `[20.6, 214.0]` |
+| 3 | 2 | 20.9 | 218.0 | `[20.9, 218.0]` |
+
+**NumPy 방식 - `np.column_stack`**
+
+```python
+import numpy as np
+np.set_printoptions(precision=2, suppress=True)
+
+ct = np.array(ct_list)
+cyl = np.array(cyl_list)
+both = np.column_stack([ct, cyl])
+print(both)
+print(both.shape)
+```
+
+결과:
+
+```
+[[ 20.7 214. ]
+ [ 20.6 214. ]
+ [ 20.9 218. ]]
 (3, 2)
-[[ 1.  2.  3.]
- [10. 20. 30.]]
+```
+
+- `column`은 "열(칸)", `stack`은 "쌓기"예요. 1차원 배열 하나하나를 **세로 칸으로 세워서** 옆에 나란히 붙여요.
+- 괄호가 두 겹이에요. `np.column_stack([ct, cyl])` - 대괄호로 묶은 목록 하나를 넣어요.
+- `(3,)` 두 개가 `(3, 2)` 하나가 됐어요. 3줄(시점) 2칸(센서)이에요.
+
+| | 01 방식 | NumPy 방식 |
+|---|---|---|
+| 코드 | `rows = []` → `for i in range(3):` → `rows.append([ct_list[i], cyl_list[i]])` | `np.column_stack([ct, cyl])` |
+| 짝짓기 | 내가 자리 번호 `i`로 맞춰요 | NumPy가 같은 자리끼리 맞춰요 |
+| 결과 | 리스트 안의 리스트 | `(3, 2)` 배열 |
+
+묶은 뒤에는 02 K5의 `[:, 열]`로 다시 꺼낼 수 있어요. 0번 칸이 원래 `ct`와 같은지 봐요.
+
+```python
+print(both[:, 0])
+print(np.array_equal(both[:, 0], ct))
+```
+
+결과:
+
+```
+[20.7 20.6 20.9]
+True
+```
+
+`np.array_equal(a, b)`는 두 배열이 **모양도 값도 전부 같으면** True예요.
+
+---
+
+**하려는 일 ②:** 같은 두 배열을 위아래로 쌓으면, 한 줄로 이으면 어떻게 될까요?
+
+**01 방식 - 리스트 두 개를 묶기 / 잇기**
+
+```python
+print([ct_list, cyl_list])    # 리스트 두 개를 큰 리스트에 넣기
+print(ct_list + cyl_list)     # 리스트의 + 는 이어 붙이기 (02 K1)
+```
+
+결과:
+
+```
+[[20.7, 20.6, 20.9], [214.0, 214.0, 218.0]]
+[20.7, 20.6, 20.9, 214.0, 214.0, 218.0]
+```
+
+**NumPy 방식 - `np.vstack`, `np.hstack`**
+
+```python
+print(np.vstack([ct, cyl]))
+print(np.vstack([ct, cyl]).shape)
+```
+
+결과:
+
+```
+[[ 20.7  20.6  20.9]
+ [214.  214.  218. ]]
 (2, 3)
-[ 1.  2.  3. 10. 20. 30.]
+```
+
+```python
+print(np.hstack([ct, cyl]))
+print(np.hstack([ct, cyl]).shape)
+```
+
+결과:
+
+```
+[ 20.7  20.6  20.9 214.  214.  218. ]
 (6,)
 ```
 
-| 함수 | 하는 일 | 모양 | 비유 |
-|---|---|---|---|
-| `column_stack` | 하나하나를 **칸(열)** 으로 세워요 | `(3, 2)` | 쪽지를 옆에 나란히 |
-| `vstack` | 하나하나를 **줄** 로 쌓아요 | `(2, 3)` | 쪽지를 위아래로 |
-| `hstack` | 한 줄로 길게 이어요 | `(6,)` | 이어 적기 |
+**나란히 비교** - 같은 `ct`, `cyl`인데 함수마다 모양이 달라요.
 
-센서 데이터는 "줄 = 시점, 칸 = 센서"가 편해서 `column_stack`을 써요.
+| 함수 | 이름 뜻 | 01 방식으로 치면 | 모양 | 줄은 무엇? |
+|---|---|---|---|---|
+| `np.column_stack([ct, cyl])` | 칸으로 세워 쌓기 | for로 같은 자리끼리 한 줄씩 | `(3, 2)` | 시점 |
+| `np.vstack([ct, cyl])` | vertical(세로) 쌓기 = 위아래로 | `[ct_list, cyl_list]` | `(2, 3)` | **센서** |
+| `np.hstack([ct, cyl])` | horizontal(가로) 쌓기 = 한 줄로 | `ct_list + cyl_list` | `(6,)` | (1차원) |
 
-> 💡 괄호가 두 겹이에요: `np.column_stack([a, b])`. 대괄호로 묶은 목록 하나를 넘겨요.
+센서 데이터는 "줄 = 시점, 칸 = 센서"로 두면 02 K8의 `axis=0`이 "센서마다"가 돼서 편해요. 그래서 실습 파일은 `column_stack`을 써요.
 
-**길이가 다르면?**
+`vstack`한 표의 줄과 칸을 서로 바꾸면 `column_stack`과 같아져요. 줄과 칸을 바꾸는 건 `.T`예요 (전치, transpose).
 
 ```python
-import numpy as np
-
-a = np.array([1.0, 2.0, 3.0])
-short = np.array([10.0, 20.0])     # 하나가 모자라요
-
-try:
-    np.column_stack([a, short])
-except ValueError as e:
-    print("column_stack 오류:", e)
-
-print("hstack:", np.hstack([a, short]))   # 이건 오류가 안 나요
+print(np.vstack([ct, cyl]).T.shape)
+print(np.array_equal(np.vstack([ct, cyl]).T, both))
 ```
 
 결과:
 
 ```
-column_stack 오류: all the input array dimensions except for the concatenation axis must match exactly, but along dimension 0, the array at index 0 has size 3 and the array at index 1 has size 2
-hstack: [ 1.  2.  3. 10. 20.]
+(3, 2)
+True
 ```
 
-- 긴 오류 메시지는 **뒤쪽 반만** 읽으면 돼요. "0번째 배열은 3개, 1번째 배열은 2개".
-- `hstack`은 길이가 달라도 그냥 이어 붙여요. 틀렸다고 알려 주지 않아요.
+`.T`는 `shape`처럼 괄호 없이 써요.
 
-실습 파일의 진짜 코드 (1-1):
+---
+
+**하려는 일 ③:** 한쪽 센서가 하나 덜 기록됐어요. 길이가 다르면 어떻게 될까요?
+
+**01 방식 - 자리 번호가 넘쳐서 멈춰요**
+
+```python
+short_list = [214.0, 214.0]        # 실린더압력이 2개뿐
+rows = []
+for i in range(3):
+    rows.append([ct_list[i], short_list[i]])
+```
+
+결과 (오류 메시지의 마지막 줄):
+
+```
+IndexError: list index out of range
+```
+
+세 번째 바퀴(`i = 2`)에서 `short_list[2]`가 없어서 멈췄어요.
+
+**NumPy 방식 - `column_stack`도 멈춰요**
+
+```python
+short = np.array(short_list)
+print(np.column_stack([ct, short]))
+```
+
+결과 (오류 메시지의 마지막 줄):
+
+```
+ValueError: all the input array dimensions except for the concatenation axis must match exactly, but along dimension 0, the array at index 0 has size 3 and the array at index 1 has size 2
+```
+
+긴 메시지는 **뒤쪽 반만** 읽어요. "the array at index 0 has size 3 and the array at index 1 has size 2" = "0번째로 넣은 배열은 3개, 1번째로 넣은 배열은 2개". 멈춰 주는 게 다행이에요. 그대로 붙였다면 엉뚱한 시점끼리 짝이 됐을 거예요.
+
+그런데 `hstack`은 안 멈춰요.
+
+```python
+print(np.hstack([ct, short]).shape)
+```
+
+결과:
+
+```
+(5,)
+```
+
+한 줄로 이어 붙이기만 하니까 길이가 달라도 상관없어요. 오류가 안 나서 모르고 지나가기 쉬워요. **묶은 다음에는 `shape`를 찍어요.**
+
+실습 파일의 진짜 코드 (1-1, 2번, 3번 섹션):
 
 ```python
 sensors = np.column_stack([ct, cyl, inj, clamp])
+print("    검산: 50 x 4 =", 50 * 4, "/ size", sensors.size)
+...
+stacked = np.vstack([ct, cyl, inj, clamp])
+...
+try:
+    np.column_stack([ct, short])
+except ValueError as e:
+    print("    column_stack:", type(e).__name__, "-", e)
 ```
 
-`(50,)` 네 개가 `(50, 4)` 하나가 돼요. 합친 뒤에는 `size`가 50 × 4 = 200인지 확인해요.
+- 1-1: `(50,)` 네 개가 `(50, 4)` 하나가 돼요. `size`가 50 × 4 = 200이라 값이 하나도 안 빠졌어요.
+- 2-1: `vstack`으로 쌓으면 `(4, 50)`이에요. 줄이 센서가 돼서 `axis` 방향이 뒤집혀요 (K3에서 봐요).
+- 3번의 `try:` ~ `except ValueError as e:`는 "일단 해 보고, `ValueError`가 나면 멈추지 말고 그 메시지를 `e`에 담아 찍어라"예요. 오류가 나는 장면을 보여 주면서도 파일이 끝까지 돌게 하려고 썼어요. `short = cyl[:49]`(50개 중 49개)라서 메시지는 `size 50`과 `size 49`예요. `hstack`은 `(99,)`예요.
 
-### K3. 방향 정하기 - `axis=0` 은 열마다, `axis=1` 은 줄마다
+### K3. axis - 표를 세로로 잴까, 가로로 잴까 (02 K8 복습 + True/False 표)
 
-**왜 필요해요?** 표가 생기면 질문이 두 가지예요. "센서마다 평균은?"(세로로) 과 "시점마다 몇 개 걸렸나?"(가로로). `axis`로 방향을 정해요.
+**하려는 일 ①:** K2에서 묶은 `(3, 2)` 표에서 "센서마다 평균"을 내고 싶어요. 02 K8의 복습이에요.
+
+**01 방식 - 칸 번호를 정하고 줄마다 그 칸을 더하기**
 
 ```python
-import numpy as np
-
-t = np.array([[1, 10],
-              [2, 20],
-              [3, 30]])
-print(t.sum(axis=0))    # 열마다 (세로로) 더하기
-print(t.sum(axis=1))    # 줄마다 (가로로) 더하기
-print(t.sum())          # 전부 더하기
+rows = [[20.7, 214.0],
+        [20.6, 214.0],
+        [20.9, 218.0]]
+for col in range(2):              # 칸 번호 0(사이클타임), 1(실린더압력)
+    total = 0
+    for row in rows:              # 줄마다
+        total = total + row[col]  # 그 칸 값을 더해요
+    print(round(total / len(rows), 2))
 ```
 
 결과:
 
 ```
-[ 6 60]
-[11 22 33]
-66
+20.73
+215.33
 ```
 
-손으로 따라가면:
-
-| 계산 | 더하는 값 | 결과 |
-|---|---|---|
-| `axis=0`, 0번 열 | 1 + 2 + 3 | 6 |
-| `axis=0`, 1번 열 | 10 + 20 + 30 | 60 |
-| `axis=1`, 0번 줄 | 1 + 10 | 11 |
-| `axis=1`, 1번 줄 | 2 + 20 | 22 |
-| `axis=1`, 2번 줄 | 3 + 30 | 33 |
-
-외우는 법: **`axis=0`은 줄(0번 방향)을 접어서 없애요 → 열마다 하나씩 남아요.** 결과 개수가 칸 수(2개)와 같으면 열마다, 줄 수(3개)와 같으면 줄마다예요.
-
-`mean`, `max`, `std`도 똑같이 `axis`를 받아요.
-
-**True/False 표에도 써요.** True는 1, False는 0으로 세어져서 `sum`이 "True 개수"가 돼요.
+**NumPy 방식 - `axis=0`**
 
 ```python
 import numpy as np
+np.set_printoptions(precision=2, suppress=True)
 
-hits = np.array([[False, False],
-                 [True,  False],
-                 [True,  True ]])
-print(hits.sum(axis=0))   # 센서(칸)마다 몇 번 걸렸나
-print(hits.sum(axis=1))   # 시점(줄)마다 몇 개 걸렸나
-print(hits.any(axis=1))   # 줄마다: 하나라도 True?
-print(hits.all(axis=1))   # 줄마다: 전부 True?
+both = np.array(rows)
+print(both.mean(axis=0))      # 위에서 아래로 -> 칸(센서)마다 하나
 ```
 
 결과:
 
 ```
-[2 1]
+[ 20.73 215.33]
+```
+
+```python
+print(both.mean(axis=1))      # 왼쪽에서 오른쪽으로 -> 줄(시점)마다 하나
+```
+
+결과:
+
+```
+[117.35 117.3  119.45]
+```
+
+```
+               사이클타임  실린더압력
+  시점1  [        20.7     214.0  ]  -> (20.7+214.0)/2 = 117.35  ┐ axis=1
+  시점2  [        20.6     214.0  ]  -> 117.3                    │ 줄마다 하나
+  시점3  [        20.9     218.0  ]  -> 119.45                   ┘ -> 값 3개
+                   ↓         ↓
+                 20.73    215.33   <- axis=0 : 위에서 아래로, 칸마다 하나 -> 값 2개
+```
+
+- `axis=0`은 **줄 방향이 없어지고 칸만 남아요.** 결과 개수 = 칸 수(2).
+- `axis=1`은 **칸 방향이 없어지고 줄만 남아요.** 결과 개수 = 줄 수(3).
+- 117.35는 사이클타임과 실린더압력을 섞어 더한 값이라 **뜻이 없어요.** 그래도 오류는 안 나요 (02의 함정 ⑤).
+
+---
+
+**하려는 일 ②:** 같은 데이터를 `vstack`으로 쌓았다면 `axis=0`은 무엇을 낼까요?
+
+```python
+ct = both[:, 0]
+cyl = both[:, 1]
+stacked = np.vstack([ct, cyl])     # (2, 3) - 줄이 센서
+print(stacked.shape)
+print(stacked.mean(axis=0))
+```
+
+결과:
+
+```
+(2, 3)
+[117.35 117.3  119.45]
+```
+
+같은 `mean(axis=0)`인데 이번엔 **뜻 없는 숫자 3개**가 나왔어요. `vstack`은 줄이 센서라서, "줄 방향을 없앤다"가 "센서를 섞는다"가 됐어요.
+
+| 표 | 모양 | 줄 | `mean(axis=0)`의 뜻 |
+|---|---|---|---|
+| `column_stack` | `(3, 2)` | 시점 | 센서마다 평균 (뜻 있음) |
+| `vstack` | `(2, 3)` | 센서 | 시점마다 센서를 섞은 평균 (뜻 없음) |
+
+**axis는 "몇 번 방향"일 뿐이에요. 그 방향이 시점인지 센서인지는 표를 어떻게 쌓았느냐에 달려 있어요.** 그래서 쌓은 다음에는 `shape`부터 봐요.
+
+---
+
+**하려는 일 ③:** 시점 3개 × 센서 2개에 "이상하면 True" 표가 있어요. "센서마다 몇 번 걸렸나"와 "시점마다 몇 개 걸렸나"를 세고 싶어요. 실습 파일 14번에서 이 모양이 나와요.
+
+**01 방식 - 줄마다 True 세기**
+
+파이썬에서 True는 1, False는 0으로 더해져요. 그래서 `sum(줄)`이 그 줄의 True 개수예요.
+
+```python
+hits_list = [[False, False],
+             [True,  False],
+             [True,  True ]]
+for row in hits_list:
+    print(sum(row))
+```
+
+결과:
+
+```
+0
+1
+2
+```
+
+**NumPy 방식 - True/False 표에도 `axis`**
+
+```python
+hits = np.array(hits_list)
+print(hits.sum(axis=1))    # 줄(시점)마다 True 개수
+print(hits.sum(axis=0))    # 칸(센서)마다 True 개수
+```
+
+결과:
+
+```
 [0 1 2]
+[2 1]
+```
+
+| | 0번 센서 | 1번 센서 | `sum(axis=1)` (시점마다) |
+|---|---|---|---|
+| 시점 0 | False | False | 0 |
+| 시점 1 | True | False | 1 |
+| 시점 2 | True | True | 2 |
+| `sum(axis=0)` (센서마다) | 2 | 1 | |
+
+"하나라도 True인가"와 "전부 True인가"도 물을 수 있어요. 파이썬에도 같은 이름의 `any`, `all`이 있어요.
+
+```python
+for row in hits_list:
+    print(any(row), all(row))
+```
+
+결과:
+
+```
+False False
+True False
+True True
+```
+
+```python
+print(hits.any(axis=1))    # 줄마다: 하나라도 True?
+print(hits.all(axis=1))    # 줄마다: 전부 True?
+```
+
+결과:
+
+```
 [False  True  True]
 [False False  True]
 ```
 
-- `any` = "하나라도 True인가", `all` = "전부 True인가".
+| 01 방식 (줄 하나씩) | NumPy 방식 (표 전체) | 뜻 |
+|---|---|---|
+| `sum(row)` | `hits.sum(axis=1)` | 줄마다 True 개수 |
+| `any(row)` | `hits.any(axis=1)` | 줄마다 하나라도 True? |
+| `all(row)` | `hits.all(axis=1)` | 줄마다 전부 True? |
 
-실습 파일의 진짜 코드 (1-2, 14번):
+> 💡 02 K6에서 `and`를 쓰면 나오던 오류 메시지 끝의 `Use a.any() or a.all()`이 바로 이 둘이에요.
+
+실습 파일의 진짜 코드 (1-2, 2-1, 14번 섹션):
 
 ```python
-print("    열별 평균:", sensors.mean(axis=0))   # 센서 4개의 평균 4개
-votes = hits.sum(axis=1)                       # 시점마다 몇 개 센서가 걸렸나
+print("    열별 평균:", sensors.mean(axis=0))                   # 1-2
+print("    앞 3개 값:", stacked.mean(axis=0)[:3])               # 2-1
+votes = hits.sum(axis=1)                                       # 14-1
+print("    any 로 세면", hits.any(axis=1).sum(), "/ all 로 세면", hits.all(axis=1).sum())
 ```
 
-> ⚠️ 방향을 잘못 줘도 오류가 안 나요. 2-1번에서 `(4, 50)` 표에 `mean(axis=0)`을 하면 초·압력·힘을 섞은 뜻 없는 평균(382.43)이 50개 나와요. 결과의 개수(`shape`)를 보고 방향이 맞는지 확인하세요.
+- 1-2: `(50, 4)`의 열별 평균 4개 `[201.21 225.78 820.54 302.26]`이에요. 사이클타임 앞 3개는 20 근처인데 평균이 201이에요. 6170 하나가 끌어올렸어요 (K7에서 다시 나와요).
+- 2-1: `vstack`한 `(4, 50)`에 `axis=0`을 쓰면 시점마다 네 센서를 섞은 평균이 50개 나와요. 첫 값 382.43 = (20.7 + 214 + 1037 + 258) ÷ 4예요. 위의 117.35와 같은 함정이에요.
+- 14-1: `votes`는 시점마다 몇 개 센서가 걸렸는지예요. `any(axis=1).sum()`은 "하나라도 걸린 시점 수"예요.
 
-### K4. 빈 칸 `nan` - 찾기 `np.isnan`, 피하기 `np.nanmean`
+### K4. 빈 칸 `nan` - 찾기 `isnan`, 피하기 `nanmean` (함정 ①②)
 
-**왜 필요해요?** 모둠 다섯 명 중 한 명이 "몰라요"라고 하면 모둠 합계도 "모름"이 돼요. `nan`이 섞인 계산이 이래요.
+**하려는 일 ①:** 진동 3개 중 하나가 빈 칸이에요. 평균을 내고 싶어요.
+
+**01 방식 - 파이썬에도 nan이 있어요**
+
+파이썬에서는 `float("nan")`으로 nan을 만들어요.
+
+```python
+vals = [0.52, float("nan"), 0.56]
+print(vals)
+print(sum(vals) / len(vals))
+```
+
+결과:
+
+```
+[0.52, nan, 0.56]
+nan
+```
+
+0.52 + nan = nan이에요. nan이 하나라도 섞이면 더한 값이 nan이고, 그래서 평균도 nan이에요.
+
+**NumPy 방식 - 똑같이 nan**
+
+NumPy에서는 `np.nan`으로 써요.
 
 ```python
 import numpy as np
+np.set_printoptions(precision=2, suppress=True)
 
 x = np.array([0.52, np.nan, 0.56])
 print(x)
-print(x.mean(), x.max(), x.sum())
+print(x.mean(), x.max(), x.sum(), x.std())
 ```
 
 결과:
 
 ```
 [0.52  nan 0.56]
-nan nan nan
+nan nan nan nan
 ```
 
-`np.nan`은 코드로 `nan`을 직접 넣는 방법이에요. 값이 2개나 성한데도 평균·최대·합이 전부 `nan`이에요. **오류는 안 나요** (함정 ①).
+**함정 ①이에요.** 값 2개가 멀쩡한데 평균·최대·합·표준편차가 전부 nan이에요. **오류는 안 나요.** 결과에 nan이 보이면 "어딘가 비어 있다"는 신호로 읽어요.
 
-**그럼 찾아서 빼면 되겠네?** `==`로는 못 찾아요.
+---
+
+**하려는 일 ②:** 그럼 빈 칸을 찾아서 빼면 되겠죠? 빈 칸이 몇 개인지 세고 싶어요.
+
+**01 방식 - `==`로 세어 보기**
 
 ```python
-import numpy as np
+count = 0
+for v in vals:
+    if v == float("nan"):     # nan 과 같은가?
+        count = count + 1
+print(count)
+```
 
-x = np.array([0.52, np.nan, 0.56])
-print(np.nan == np.nan)
+결과:
+
+```
+0
+```
+
+nan이 하나 있는데 0개예요.
+
+**NumPy 방식 - `==`로도 0개**
+
+```python
 print((x == np.nan).sum())
+print(np.nan == np.nan)
+```
+
+결과:
+
+```
+0
+False
+```
+
+**함정 ②예요.** `nan == nan`이 False예요. nan은 "모르는 값"이라서, 모르는 값 둘이 같은지는 알 수 없다고 정해 둔 약속이에요. 파이썬도 NumPy도 같은 약속을 따라요. 그래서 `==`로는 nan을 하나도 못 찾아요.
+
+**찾을 때는 `np.isnan`** - 값마다 "너 nan이야?"를 물어서 True/False 배열을 돌려줘요.
+
+```python
 print(np.isnan(x))
 print(np.isnan(x).sum())
 ```
@@ -484,137 +899,488 @@ print(np.isnan(x).sum())
 결과:
 
 ```
-False
-0
 [False  True False]
 1
 ```
 
-- `nan == nan`이 `False`예요. 나이를 비밀로 한 두 사람이 동갑인지 알 수 없는 것처럼, "모르는 값" 둘이 같은지는 알 수 없다고 정한 약속이에요 (함정 ②).
-- 그래서 `np.isnan(x)`로 찾아요. 값마다 "너 nan이야?"를 물어 True/False를 돌려줘요.
+| 자리 | 0 | 1 | 2 |
+|---|---|---|---|
+| `x` | 0.52 | nan | 0.56 |
+| `x == np.nan` | False | **False** | False |
+| `np.isnan(x)` | False | **True** | False |
 
-**피해서 재기** - 이름 앞에 `nan`이 붙은 함수는 `nan`을 건너뛰어요.
+`.sum()`으로 True를 세는 건 02 K6과 같아요.
+
+---
+
+**하려는 일 ③:** nan을 빼고 멀쩡한 값만으로 평균을 내고 싶어요.
+
+**01 방식 - for + if로 멀쩡한 값만 담아서 평균**
 
 ```python
-import numpy as np
+alive = []
+for v in vals:
+    if not np.isnan(v):       # nan 이 아니면
+        alive.append(v)       # 담아요
+print(alive)
+print(sum(alive) / len(alive))
+```
 
-x = np.array([0.52, np.nan, 0.56])
-print(np.nanmean(x))                 # nan 을 빼고 평균
-print(np.nansum(x), np.nanmax(x))
-print((~np.isnan(x)).sum())          # 성한 값 개수
-print((x < 0.6).sum(), (x >= 0.6).sum())
+결과:
+
+```
+[0.52, 0.56]
+0.54
+```
+
+| 바퀴 | `v` | `np.isnan(v)` | `not` 뒤집으면 | 지금까지 `alive` |
+|---|---|---|---|---|
+| 1 | 0.52 | False | True ⭕ 담음 | `[0.52]` |
+| 2 | nan | True | False ❌ 버림 | `[0.52]` |
+| 3 | 0.56 | False | True ⭕ 담음 | `[0.52, 0.56]` |
+
+**NumPy 방식 - 이름 앞에 `nan`이 붙은 함수**
+
+```python
+print(np.nanmean(x))
+print(np.nansum(x), np.nanmax(x), np.nanmin(x))
 ```
 
 결과:
 
 ```
 0.54
-1.08 0.56
-2
-2 0
+1.08 0.56 0.52
 ```
 
-| 코드 | 뜻 | 결과 |
+| 보통 함수 | nan을 건너뛰는 짝 | `x`에서 |
 |---|---|---|
-| `np.nanmean(x)` | 성한 값 2개의 평균 = 1.08 ÷ **2** | 0.54 |
-| `np.nansum(x)` | 성한 값의 합 | 1.08 |
-| `~np.isnan(x)` | `~`는 뒤집기. "nan이 아닌 자리"가 True | `[True False True]` |
-| `(x < 0.6).sum() + (x >= 0.6).sum()` | 2 + 0 = 2. **3이 아니에요** | nan은 어느 비교에도 False라 조용히 빠져요 |
+| `x.mean()` → nan | `np.nanmean(x)` | 0.54 |
+| `x.sum()` → nan | `np.nansum(x)` | 1.08 |
+| `x.max()` → nan | `np.nanmax(x)` | 0.56 |
+| `x.min()` → nan | `np.nanmin(x)` | 0.52 |
+| `x.std()` → nan | `np.nanstd(x)` | 0.02 |
 
-> ⚠️ `nanmean`은 **3이 아니라 2로 나눈** 평균이에요. 빈 칸이 "모르는 값"이면 맞고, "진짜 0"이면 틀려요. 함수를 고르기 전에 빈 칸의 뜻부터 정해요.
+짝 함수는 모두 `np.`을 앞에 붙여요. `x.nanmean()`은 없어요 (02 K7의 `np.median`과 같아요).
 
-실습 파일의 진짜 코드 (5-2, 6번):
-
-```python
-print("    np.isnan(vib).sum()   :", np.isnan(vib).sum())   # 6
-print("    np.nanmean(vib)   : %.4f" % np.nanmean(vib))       # 0.5660
-alive = (~np.isnan(vib)).sum()                               # 44
-```
-
-### K5. 조건으로 고르기 - True/False 표로 세고, 꺼내고, 뒤집기
-
-**왜 필요해요?** "온도가 50 넘는 시점은 몇 개, 언제?"를 for 문 없이 한 줄로 물어요. 이 단원에서 가장 많이 나오는 모양이에요.
+**`nanmean`은 몇 개로 나눈 평균일까요?** 01 방식의 `len(alive)`처럼 **멀쩡한 개수(2)**로 나눴어요. 전체 개수(3)가 아니에요.
 
 ```python
-import numpy as np
-
-cycle = np.array([1, 2, 3, 4])
-temp = np.array([35.3, 35.4, 57.8, 57.9])
-
-big = temp > 50
-print(big)
-print(big.sum())          # True 의 개수
-print(cycle[big])         # True 자리의 시점만
-print(temp[big])          # True 자리의 온도만
-print(~big)               # 뒤집기
+print(np.nansum(x) / 2)
+print(np.nansum(x) / 3)
 ```
 
 결과:
 
 ```
-[False False  True  True]
+0.54
+0.36000000000000004
+```
+
+nanmean과 같은 건 첫 줄이에요. 둘째 줄 끝의 `...0004`는 소수 계산에서 생기는 아주 작은 오차예요. 0.36으로 읽으면 돼요. 두 숫자는 뜻이 달라요.
+
+- 빈 칸이 **"센서가 못 잰 값(모름)"** 이면 → 멀쩡한 2개로 나눈 0.54가 맞아요.
+- 빈 칸이 **"진짜 0이라서 안 적은 값"** 이면 → 3개로 나눈 0.36이 맞아요.
+
+파일에는 빈 칸의 이유가 안 적혀 있어요. **함수를 고르기 전에 빈 칸의 뜻부터 정해요.**
+
+---
+
+**하려는 일 ④:** 멀쩡한 값이 몇 개인지 세고 싶어요.
+
+`np.isnan(x)`는 nan인 자리가 True예요. 이걸 **뒤집으면** 멀쩡한 자리가 True가 돼요. 배열을 뒤집는 건 `~`(물결표)예요 (02 K6).
+
+```python
+print(~np.isnan(x))
+print((~np.isnan(x)).sum())
+```
+
+결과:
+
+```
+[ True False  True]
 2
-[3 4]
-[57.8 57.9]
-[ True  True False False]
 ```
 
-자리마다 따라가면:
-
-| 자리 | `cycle` | `temp` | `temp > 50` | `cycle[big]`에 들어가나 |
-|---|---|---|---|---|
-| 0 | 1 | 35.3 | False | 안 들어가요 |
-| 1 | 2 | 35.4 | False | 안 들어가요 |
-| 2 | 3 | 57.8 | True | 들어가요 → 3 |
-| 3 | 4 | 57.9 | True | 들어가요 → 4 |
-
-핵심은 **`temp`로 조건을 만들고, 그 표로 `cycle`을 고른다**는 거예요. 같은 자리끼리 짝이라서 가능해요.
-
-조건 두 개를 합치거나, 조건에 따라 값을 바꿀 수도 있어요.
+**조건으로 셀 때도 nan은 조용히 빠져요.** 0.6보다 작은 것과 0.6 이상인 것을 세어 더해 봐요.
 
 ```python
-import numpy as np
-
-temp = np.array([35.3, 35.4, 57.8, 57.9])
-print((temp < 35.35) | (temp > 57.85))      # 또는
-print(np.where(temp > 50, 0.0, temp))       # 50 넘으면 0.0, 아니면 그대로
+print((x < 0.6).sum(), (x >= 0.6).sum())
+print((x < 0.6).sum() + (x >= 0.6).sum())
 ```
 
 결과:
 
 ```
-[ True False False  True]
-[35.3 35.4  0.   0. ]
+2 0
+2
 ```
 
-- `|`는 "또는", `&`는 "그리고"예요. 배열에서는 `or`/`and` 대신 이걸 쓰고, **조건마다 괄호**를 쳐요.
-- `np.where(조건, 참일 때 값, 거짓일 때 값)` - 실습 ①에서 빈 칸을 평균으로 채울 때 써요.
+| 자리 | 0 | 1 | 2 |
+|---|---|---|---|
+| `x` | 0.52 | nan | 0.56 |
+| `x < 0.6` | True | **False** | True |
+| `x >= 0.6` | False | **False** | False |
 
-> ⚠️ 배열을 뒤집을 때 `not`을 쓰면 `ValueError: The truth value of an array ... is ambiguous`가 나요. 배열에는 `~`를 써요.
+nan은 **어느 비교에도 False**예요. 그래서 "작다"와 "크거나 같다"를 더했는데 3이 아니라 2예요. 센 숫자를 더해 전체와 맞춰 보는 습관(01)이 있으면 여기서 잡아요.
 
-실습 파일의 진짜 코드 (5-2, 9번):
+---
+
+**하려는 일 ⑤:** 표 전체에서 열마다 nan을 피해 평균을 내고 싶어요.
 
 ```python
-print("    빈 칸이 난 시점       :", cycle[np.isnan(vib)].astype(int))
-print("    3 시그마 밖 개수 :", (zabs > 3).sum(), "/ 시점", cycle[zabs > 3].astype(int))
+t = np.array([[1.0, 0.52],
+              [2.0, np.nan],
+              [3.0, 0.56]])
+print(t.mean(axis=0))
+print(np.nanmean(t, axis=0))
+print(np.isnan(t).sum(axis=0))
 ```
 
-`.astype(int)`는 `6.0`처럼 소수로 된 시점을 `6`으로 바꿔 보기 좋게 하는 거예요.
+결과:
 
-### K6. 자 맞추기 - Z-score(표준화)와 정규화, 그리고 `argmax`
+```
+[ 2. nan]
+[2.   0.54]
+[0 1]
+```
 
-**왜 필요해요?** 몸무게(몇십 kg)와 체온(36도 몇)에 "평균에서 2 벗어나면 적어 두자"를 똑같이 쓰면, 몸무게는 거의 다 적히고 체온은 거의 안 적혀요. 규칙이 아니라 **자가 안 맞는 거예요.**
+- 그냥 `mean(axis=0)`은 **빈 칸이 있는 열만** nan이 돼요. 0번 열(2.)은 멀쩡해요.
+- `np.nanmean(t, axis=0)`은 열마다 nan을 피해요. `axis`는 K3과 똑같이 써요.
+- `np.isnan(t).sum(axis=0)`은 **열별 빈 칸 개수**예요. 실습 파일 4번에서 `[0 0 6 0 0 0]`이 이렇게 나와요.
+
+실습 파일의 진짜 코드 (4번, 5번, 6번 섹션):
+
+```python
+print("    열별 nan 개수:", np.isnan(cool).sum(axis=0))          # 4
+print("    (vib == np.nan).sum() :", (vib == np.nan).sum())      # 5-1
+print("    np.isnan(vib).sum()   :", np.isnan(vib).sum())        # 5-2
+print("    두 개를 더하면     :", (vib < 0.6).sum() + (vib >= 0.6).sum(), "/ 전체 50")  # 5-3
+print("    np.nanmean(vib)   : %.4f" % np.nanmean(vib))           # 6
+alive = (~np.isnan(vib)).sum()                                   # 6-1
+print("    nansum / 성한 개수  : %.4f" % (np.nansum(vib) / alive))
+print("    nansum / 전체 50    : %.4f" % (np.nansum(vib) / 50))
+```
+
+진짜 결과는 이래요.
+
+| 줄 | 결과 | 뜻 |
+|---|---|---|
+| 열별 nan 개수 | `[0 0 6 0 0 0]` | 빈 칸 6개가 전부 진동 열에 |
+| `(vib == np.nan).sum()` | 0 | 함정 ② |
+| `np.isnan(vib).sum()` | 6 | 제대로 찾았어요 |
+| 5-3 더한 값 | 40 + 4 = **44** / 전체 50 | nan 6개가 조용히 빠졌어요 |
+| `np.nanmean(vib)` | 0.5660 | 멀쩡한 44개로 나눈 평균 |
+| `nansum / 50` | 0.4981 | 50개로 나눈 평균. 12% 가까이 차이 나요 |
+
+### K5. 조건으로 고르기 - 다른 배열에서 꺼내기, `np.where`로 바꿔 넣기 (02 K6 복습)
+
+**하려는 일 ①:** 기름 온도가 50을 넘는 **사이클 번호**를 알고 싶어요. 판정은 온도로 하고, 꺼내는 건 사이클 번호예요.
+
+유압쿨러의 마지막 6줄(cycle 45~50)로 해 봐요.
+
+**01 방식 - 자리 번호로 짝을 맞춰 for + if**
+
+```python
+cycle_list = [45, 46, 47, 48, 49, 50]
+oil_list = [36.4, 38.9, 57.8, 57.8, 57.8, 57.9]
+
+found = []
+for i in range(len(oil_list)):     # 자리 번호 0~5
+    if oil_list[i] > 50:           # 판정은 온도로
+        found.append(cycle_list[i])    # 담는 건 사이클 번호
+print(found)
+```
+
+결과:
+
+```
+[47, 48, 49, 50]
+```
+
+**NumPy 방식 - 판정 배열을 다른 배열의 대괄호에**
 
 ```python
 import numpy as np
 np.set_printoptions(precision=2, suppress=True)
 
-vib = np.array([0.50, 0.52, 0.51, 0.95])     # 진동: 1 도 안 되는 값
-power = np.array([57.0, 54.0, 60.0, 57.0])   # 전력: 50 넘는 값
+cycle = np.array(cycle_list)
+oil = np.array(oil_list)
+big = oil > 50            # 1단계: 자리마다 판정
+print(big)
+print(cycle[big])         # 2단계: True 자리의 사이클 번호만
+```
 
-print((np.abs(vib - vib.mean()) > 2).sum())      # 평균에서 2 넘게 떨어진 개수
+결과:
+
+```
+[False False  True  True  True  True]
+[47 48 49 50]
+```
+
+| 자리 | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| `oil` | 36.4 | 38.9 | 57.8 | 57.8 | 57.8 | 57.9 |
+| `big = oil > 50` | False | False | **True** | **True** | **True** | **True** |
+| `cycle` | 45 | 46 | 47 | 48 | 49 | 50 |
+| `cycle[big]` | | | 47 | 48 | 49 | 50 |
+
+02 K6의 `tq[big]`과 같은 모양이에요. **길이만 같으면** 판정한 배열과 꺼내는 배열이 달라도 돼요.
+
+**진짜 파일의 cycle은 소수예요.** `genfromtxt`는 전부 소수 배열로 읽어서 `47.`처럼 점이 붙어요.
+
+```python
+cycle_f = np.array([45.0, 46.0, 47.0, 48.0, 49.0, 50.0])
+print(cycle_f[big])
+print(cycle_f[big].astype(int))
+```
+
+결과:
+
+```
+[47. 48. 49. 50.]
+[47 48 49 50]
+```
+
+`.astype(int)`(02 K2)로 정수로 바꿔 보기 좋게 했어요. 47.0은 깎일 소수가 없어서 안전해요. 실습 파일의 `cycle[...].astype(int)`가 전부 이 모양이에요.
+
+---
+
+**하려는 일 ②:** 진동의 빈 칸을 멀쩡한 값들의 평균으로 채우고 싶어요. 실습 ①의 ⑤번이에요.
+
+**01 방식 - for + if/else로 바꿔 담기**
+
+```python
+vib_list = [0.50, float("nan"), 0.52]
+fill = 0.51                        # 멀쩡한 값 0.50, 0.52 의 평균
+
+filled_list = []
+for v in vib_list:
+    if np.isnan(v):                # 빈 칸이면
+        filled_list.append(fill)   # 평균으로
+    else:                          # 아니면
+        filled_list.append(v)      # 원래 값 그대로
+print(filled_list)
+```
+
+결과:
+
+```
+[0.5, 0.51, 0.52]
+```
+
+**NumPy 방식 - `np.where(조건, 참일 때 값, 거짓일 때 값)`**
+
+```python
+v = np.array(vib_list)
+filled = np.where(np.isnan(v), np.nanmean(v), v)
+print(filled)
+```
+
+결과:
+
+```
+[0.5  0.51 0.52]
+```
+
+| 01 방식 | `np.where`에서 |
+|---|---|
+| `if np.isnan(v):` | 첫째 칸 `np.isnan(v)` (조건) |
+| `filled_list.append(fill)` | 둘째 칸 `np.nanmean(v)` (참이면 넣을 값) |
+| `else: filled_list.append(v)` | 셋째 칸 `v` (거짓이면 원래 값) |
+
+02 K6에서 본 `np.where(조건)[0]`(자리 번호)과 달리, **칸을 세 개 주면** "조건에 따라 값을 골라 담은 새 배열"을 줘요.
+
+**채우면 공짜일까요?** 채우기 전과 후의 평균·표준편차를 비교해요.
+
+```python
+print(np.nanmean(v), np.nanstd(v))
+print(filled.mean(), filled.std())
+```
+
+결과:
+
+```
+0.51 0.010000000000000009
+0.51 0.008164965809277268
+```
+
+- 평균은 그대로예요. 평균과 똑같은 값을 넣었으니까요.
+- **표준편차는 줄었어요** (0.0100 → 0.0082). 새로 넣은 값은 평균에서 0만큼 떨어져 있어서 흩어진 정도를 줄여요.
+- 이상 탐지는 표준편차로 기준을 잡아요 (K6). 표준편차가 작아지면 기준이 좁아져서 평소 값도 "이상"으로 걸리기 쉬워요. **빈 칸을 채웠으면 채웠다고 적어 둬요.** 어떻게 채울지는 07 단원에서 다뤄요.
+
+---
+
+**하려는 일 ③:** 조건 두 개를 겹치고 싶어요. "온도가 50 넘고, 그리고 전력도 59 넘는 사이클"은?
+
+```python
+power = np.array([55.36, 58.41, 59.01, 56.95, 59.08, 59.57])
+print(cycle[(oil > 50) & (power > 59)])    # 둘 다
+print(cycle[(oil > 50) | (power > 59)])    # 하나라도
+```
+
+결과:
+
+```
+[47 49 50]
+[47 48 49 50]
+```
+
+| 자리 | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| `oil > 50` | F | F | T | T | T | T |
+| `power > 59` | F | F | T | F | T | T |
+| `&` (둘 다) | F | F | **T** | F | **T** | **T** |
+| `\|` (하나라도) | F | F | **T** | **T** | **T** | **T** |
+
+- 02 K6과 같아요. `and` 대신 `&`, `or` 대신 `|`, `not` 대신 `~`를 쓰고, **조건마다 괄호**를 쳐요.
+- 배열에 `not`을 쓰면 `ValueError: The truth value of an array with more than one element is ambiguous...`가 나요. 메시지를 보면 `~`로 바꿔요.
+
+실습 파일의 진짜 코드 (5-2, 7-2, 실습 ①):
+
+```python
+print("    빈 칸이 난 시점       :", cycle[np.isnan(vib)].astype(int))   # 5-2
+print("    status 가 1 인 시점:", cycle[status == 1].astype(int))         # 7-2
+filled = np.where(np.isnan(vib), np.nanmean(vib), vib)                   # 실습 ① ⑤
+```
+
+- 5-2: 빈 칸이 난 시점은 `[ 6 13 20 27 34 41]`이에요. **7칸마다 하나씩**이에요. 이렇게 규칙적이면 우연보다 기록 방식을 먼저 의심해요.
+- 7-2: 정답 칸으로 판정해서 사이클 번호를 꺼내요 → `[47 48 49 50]`.
+- 실습 ① ⑤: 진짜 진동으로 채우면 평균은 0.5660 그대로, 표준편차는 0.1173 → **0.1101**로 줄어요.
+
+### K6. 값의 크기 맞추기 - Z-score(표준화), 정규화, `argmax` (함정 ③)
+
+**하려는 일 ①:** "평균에서 2 넘게 떨어지면 이상"이라는 규칙 하나를 진동과 전력에 똑같이 쓰고 싶어요.
+
+진동 4개(마지막 값이 튐)와 전력 4개(평범하게 흔들림)로 해 봐요.
+
+**01 방식 - for + if로 세기**
+
+```python
+vib_list = [0.50, 0.52, 0.51, 0.95]
+avg = sum(vib_list) / len(vib_list)
+count = 0
+for v in vib_list:
+    if abs(v - avg) > 2:          # 평균에서 2 넘게 떨어졌나
+        count = count + 1
+print(round(avg, 3), count)
+```
+
+결과:
+
+```
+0.62 0
+```
+
+**NumPy 방식 - 02 K1의 브로드캐스팅 + 02 K6의 개수 세기**
+
+```python
+import numpy as np
+np.set_printoptions(precision=2, suppress=True)
+
+vib = np.array(vib_list)
+power = np.array([57.0, 54.0, 60.0, 57.0])
+print((np.abs(vib - vib.mean()) > 2).sum())
 print((np.abs(power - power.mean()) > 2).sum())
+```
 
+결과:
+
+```
+0
+2
+```
+
+`np.abs`는 파이썬 `abs`의 배열판이에요. 값마다 부호를 없애요. 안쪽부터 읽으면:
+
+| 단계 | 코드 | 진동에서 |
+|---|---|---|
+| 1 | `vib.mean()` | 평균 0.62 (값 하나) |
+| 2 | `vib - vib.mean()` | 값마다 평균을 빼요 (02 K1) → `[-0.12 -0.1 -0.11 0.33]` |
+| 3 | `np.abs(...)` | 부호 없애기 → `[0.12 0.1 0.11 0.33]` |
+| 4 | `... > 2` | 자리마다 판정 → 전부 False |
+| 5 | `.sum()` | True 개수 → 0 |
+
+**함정 ③이에요.** 진짜로 튄 진동 0.95는 **0개**, 평범하게 흔들리는 전력은 **2개** 걸렸어요. 거꾸로예요. 진동은 값 자체가 1도 안 돼서 평균에서 2 넘게 떨어질 수가 없어요. 같은 "2"가 진동에는 너무 크고 전력에는 작아요. 규칙이 틀린 게 아니라 **센서마다 값의 크기가 달라서** 생긴 일이에요.
+
+---
+
+**하려는 일 ②:** 센서마다 다른 크기를 하나로 맞춰서, 같은 기준을 쓸 수 있게 하고 싶어요.
+
+방법은 **"평균에서 얼마나 떨어졌나"를 "표준편차 몇 개만큼 떨어졌나"로 바꾸는 것**이에요. 표준편차(02 K7)는 "값들이 평균에서 보통 얼마나 떨어져 있나"였어요. 그걸 한 칸 단위로 쓰면 센서마다 크기가 달라도 같은 눈금이 돼요.
+
+**Z-score = (값 - 평균) ÷ 표준편차**예요. 계산이 깔끔한 값 8개로 따라가 봐요.
+
+**01 방식 - 평균과 표준편차를 구하고, 값마다 나누기**
+
+02 K7의 01 방식 그대로 평균과 표준편차를 구해요.
+
+```python
+xs = [2, 4, 4, 4, 5, 5, 7, 9]
+avg = sum(xs) / len(xs)
+sq = []
+for v in xs:
+    sq.append((v - avg) ** 2)       # 평균과의 차이를 제곱해서 담아요
+sd = (sum(sq) / len(sq)) ** 0.5     # 제곱의 평균의 제곱근 = 표준편차
+print(avg, sd)
+```
+
+결과:
+
+```
+5.0 2.0
+```
+
+평균 5, 표준편차 2예요. 이제 값마다 "평균에서 뺀 다음 표준편차로 나누기"를 해요.
+
+```python
+z_list = []
+for v in xs:
+    z_list.append((v - avg) / sd)
+print(z_list)
+```
+
+결과:
+
+```
+[-1.5, -0.5, -0.5, -0.5, 0.0, 0.0, 1.0, 2.0]
+```
+
+**NumPy 방식 - 한 줄**
+
+```python
+x = np.array(xs)
+z = (x - x.mean()) / x.std()
+print(z)
+```
+
+결과:
+
+```
+[-1.5 -0.5 -0.5 -0.5  0.   0.   1.   2. ]
+```
+
+| 값 | 값 - 평균(5) | ÷ 표준편차(2) = Z | 읽는 법 |
+|---|---|---|---|
+| 2 | -3 | -1.5 | 평균보다 표준편차 1.5개만큼 아래 |
+| 4 | -1 | -0.5 | 조금 아래 |
+| 5 | 0 | 0 | 딱 평균 |
+| 7 | +2 | 1 | 표준편차 1개만큼 위 |
+| 9 | +4 | 2 | 표준편차 2개만큼 위 |
+
+| 01 방식 | NumPy 방식 |
+|---|---|
+| `avg = sum(xs) / len(xs)` | `x.mean()` |
+| `sq` 만들기 for + `sd = (sum(sq) / len(sq)) ** 0.5` | `x.std()` |
+| `for v in xs:` → `z_list.append((v - avg) / sd)` | `(x - x.mean()) / x.std()` |
+
+- Z는 **단위가 없어요.** "표준편차 몇 개"라서 진동이든 전력이든 같은 눈금이에요.
+- Z가 음수면 평균보다 아래, 양수면 위예요.
+- 이렇게 바꾸는 걸 **표준화**라고 해요. 바꾼 값들은 평균이 0, 표준편차가 1이 돼요.
+
+이제 위의 진동과 전력을 Z로 바꿔요.
+
+```python
 zvib = (vib - vib.mean()) / vib.std()
 zpow = (power - power.mean()) / power.std()
 print(zvib)
@@ -624,28 +1390,19 @@ print(zpow)
 결과:
 
 ```
-0
-2
 [-0.63 -0.52 -0.58  1.73]
 [ 0.   -1.41  1.41  0.  ]
 ```
 
-- `np.abs`는 절댓값(부호 없애기)이에요. 위로 튄 것과 아래로 튄 것을 같이 봐요.
-- "평균에서 2" 규칙으로는 진짜 튄 진동 0.95가 **0개**, 평범하게 흔들리는 전력은 **2개** 걸려요. 거꾸로예요.
-- Z-score로 바꾸면 둘이 같은 자 위에 서요. 진동 0.95(1.73)가 전력의 어떤 값(1.41)보다 더 튀어 보여요.
+튄 진동 0.95가 1.73으로 가장 크게 나왔어요. 크기가 달라 비교할 수 없던 두 센서가 같은 눈금 위에 섰어요.
 
-**Z-score = (값 - 평균) ÷ 표준편차.** "이 값이 평균에서 표준편차 몇 개만큼 떨어져 있나"예요. 표준편차는 "값들이 평균에서 보통 얼마나 떨어져 있나"를 숫자 하나로 나타낸 거예요 (01 단원의 "흩어진 정도"와 같은 생각이에요).
+---
 
-계산이 깔끔한 예로 한 번 따라가 볼게요.
+**하려는 일 ③:** Z로 "수상한 값"을 고르고 싶어요.
+
+위로 튄 것(+)과 아래로 떨어진 것(-)을 같이 보려고 절댓값 `|Z|`를 써요.
 
 ```python
-import numpy as np
-
-x = np.array([2.0, 4, 4, 4, 5, 5, 7, 9])
-print(x.mean(), x.std())
-
-z = (x - x.mean()) / x.std()
-print(z)
 print(np.abs(z))
 print((np.abs(z) > 1.5).sum())
 ```
@@ -653,33 +1410,39 @@ print((np.abs(z) > 1.5).sum())
 결과:
 
 ```
-5.0 2.0
-[-1.5 -0.5 -0.5 -0.5  0.   0.   1.   2. ]
 [1.5 0.5 0.5 0.5 0.  0.  1.  2. ]
 1
 ```
 
-| 값 | 값 - 평균(5) | ÷ 표준편차(2) = Z | 읽는 법 |
-|---|---|---|---|
-| 2 | -3 | -1.5 | 평균보다 표준편차 1.5개 아래 |
-| 4 | -1 | -0.5 | 조금 아래 |
-| 5 | 0 | 0 | 딱 평균 |
-| 7 | +2 | 1 | 표준편차 1개 위 |
-| 9 | +4 | 2 | 표준편차 2개 위 |
+1.5를 **넘는** 건 9(Z = 2) 하나예요. 2(Z = -1.5)는 딱 1.5라서 "넘는다"가 아니에요.
 
-- 절댓값이 1.5를 **넘는** 건 9(Z=2) 하나예요. 2는 딱 1.5라서 "넘는다"가 아니에요.
-- 실무에서는 **"절댓값 Z가 3을 넘으면 이상"** 이라는 약속(3시그마 규칙)을 많이 써요. 시그마(σ)는 표준편차를 부르는 그리스 글자 이름이에요. 이 기준 숫자(3)를 **임계값**이라고 해요.
+이 기준 숫자(여기서는 1.5)를 **임계값**이라고 해요. 실무에서는 **"|Z|가 3을 넘으면 이상"** 이라는 약속을 많이 써요. 이걸 **3시그마 규칙**이라고 해요. 시그마(σ)는 표준편차를 부르는 그리스 글자 이름이라서, "3시그마" = "표준편차 3개만큼"이에요.
 
-**정규화와 `argmax`**
+---
+
+**하려는 일 ④:** Z 말고 다른 방법으로도 크기를 맞출 수 있어요. 가장 작은 값을 0, 가장 큰 값을 1로 옮기는 **정규화**예요 (02 K7에서 식만 봤어요).
+
+**정규화 = (값 - 최솟값) ÷ (최댓값 - 최솟값)**
+
+**01 방식**
 
 ```python
-import numpy as np
-np.set_printoptions(precision=2, suppress=True)
+lo, hi = min(xs), max(xs)
+scaled_list = []
+for v in xs:
+    scaled_list.append(round((v - lo) / (hi - lo), 2))
+print(scaled_list)
+```
 
-x = np.array([2.0, 4, 4, 4, 5, 5, 7, 9])
-print(x.max(), x.argmax())     # 값 / 자리
-print(x.min(), x.argmin())
+결과:
 
+```
+[0.0, 0.29, 0.29, 0.29, 0.43, 0.43, 0.71, 1.0]
+```
+
+**NumPy 방식**
+
+```python
 scaled = (x - x.min()) / (x.max() - x.min())
 print(scaled)
 ```
@@ -687,158 +1450,612 @@ print(scaled)
 결과:
 
 ```
-9.0 7
-2.0 0
 [0.   0.29 0.29 0.29 0.43 0.43 0.71 1.  ]
 ```
 
-- `argmax`는 가장 큰 값의 **자리**(7번)를 줘요. `max`는 **값**(9.0)을 줘요. "1등 기록이 몇 초야?"가 `max`, "1등이 누구야?"가 `argmax`예요.
-- **정규화** = (값 - 최솟값) ÷ (최댓값 - 최솟값). 가장 작은 값이 0, 가장 큰 값이 1이 돼요. Z-score(표준화)와 다른 방법이에요.
-
-실습 파일의 진짜 코드 (8-1, 8-2, 9번):
+정규화의 약점은 **새 값이 들어오면 0~1을 넘는다**는 거예요. 기존 최댓값(9)보다 큰 11이 들어오면:
 
 ```python
-scaled = (oil - oil.min()) / (oil.max() - oil.min())   # 정규화
-zoil = (oil - oil.mean()) / oil.std()                    # 표준화 = Z-score
-zabs = np.abs(zoil)
+new = 11
+print((new - x.min()) / (x.max() - x.min()))
+print(np.clip((new - x.min()) / (x.max() - x.min()), 0, 1))
+```
+
+결과:
+
+```
+1.2857142857142858
+1.0
+```
+
+- 최솟값·최댓값을 **이미 있는 값**으로 정했기 때문에 그 밖의 값은 0~1을 벗어나요.
+- `np.clip(값, 0, 1)`은 값을 0~1 안으로 잘라 넣어요. 1을 넘으면 1로 적어요. 대신 **얼마나 넘었는지가 사라져요.** 11이든 100이든 1.0이에요.
+
+| | 정규화 | 표준화 (Z-score) |
+|---|---|---|
+| 식 | `(x - x.min()) / (x.max() - x.min())` | `(x - x.mean()) / x.std()` |
+| 결과 범위 | 0~1 | 정해진 범위 없음. 평균이 0 |
+| 결과의 뜻 | 최솟값~최댓값 중 어디쯤인가 | 평균에서 표준편차 몇 개만큼 떨어졌나 |
+| 이 단원에서 | 8번에서 해 보고 약점을 봐요 | 9번부터 이상 탐지에 계속 써요 |
+
+> ⚠️ **화면의 `0.`을 믿지 마세요.** 기름 온도처럼 값이 35.3, 35.4, ..., 57.9면 정규화한 35.4는 0.0044예요. 둘째 자리까지만 보이는 설정이라 `0.`으로 찍혀요.
+
+```python
+o = np.array([35.3, 35.4, 57.9])
+os_ = (o - o.min()) / (o.max() - o.min())
+print(os_)
+print("%.4f" % os_[1])
+```
+
+결과:
+
+```
+[0. 0. 1.]
+0.0044
+```
+
+---
+
+**하려는 일 ⑤:** 가장 튄 값이 **몇 번째 자리**인지 알고 싶어요. 그래야 사이클 번호를 꺼낼 수 있어요.
+
+**01 방식 - 지금까지 가장 큰 값의 자리를 기억하며 돌기**
+
+```python
+best = 0                          # 지금까지 가장 큰 값의 자리 (처음엔 0번)
+for i in range(len(xs)):
+    if xs[i] > xs[best]:          # 더 큰 값이 나오면
+        best = i                  # 그 자리로 바꿔요
+print(best, xs[best])
+```
+
+결과:
+
+```
+7 9
+```
+
+**NumPy 방식 - `argmax`**
+
+```python
+print(x.max(), x.argmax())
+print(x.min(), x.argmin())
+```
+
+결과:
+
+```
+9 7
+2 0
+```
+
+- `max`는 가장 큰 **값**(9), `argmax`는 그 값의 **자리**(7번)예요. `argmin`은 가장 작은 값의 자리예요.
+- 가장 큰 값이 여러 개면 `argmax`는 **맨 앞 자리 하나만** 줘요. 01 방식에서 `>`(같으면 안 바꿈)로 쓴 것과 같아요.
+- 자리를 알면 같은 자리의 사이클 번호를 꺼낼 수 있어요. `cycle[z.argmax()]`처럼요.
+
+---
+
+**하려는 일 ⑥:** 빈 칸이 있는 진동도 Z로 바꾸고 싶어요.
+
+평균·표준편차를 `nanmean`·`nanstd`(K4)로 구해요.
+
+```python
+v = np.array([0.50, np.nan, 0.52, 0.95])
+zv = (v - np.nanmean(v)) / np.nanstd(v)
+print(zv)
+print(np.abs(zv) > 1)
+```
+
+결과:
+
+```
+[-0.75   nan -0.66  1.41]
+[False False False  True]
+```
+
+- 빈 칸 자리의 Z도 nan이에요. nan에 빼고 나눠도 nan이에요.
+- `nan > 1`은 False라서 그 자리는 **조용히 빠져요** (K4의 함정).
+- 그 자리는 "이상이 아니다"로 판정된 게 아니라 **판정을 못 한** 거예요. 결과를 적을 때 "빈 칸 몇 개는 판정에서 빠졌다"를 같이 적어요.
+
+---
+
+**하려는 일 ⑦:** 센서 여러 개를 묶은 표 전체를 **한 번에** 표준화하고 싶어요. 실습 파일 14번과 문제 8이 이 모양이에요.
+
+3줄(시점) × 2칸(센서) 표로 해 봐요.
+
+**01 방식 - 칸마다 평균·표준편차를 구해 for 두 겹**
+
+```python
+t_list = [[1.0, 10.0],
+          [2.0, 20.0],
+          [3.0, 30.0]]
+for col in range(2):                       # 칸(센서)마다
+    column = [row[col] for row in t_list]  # 그 칸 값 3개 (아래 주석에 풀어 썼어요)
+    m = sum(column) / len(column)
+    s = (sum([(c - m) ** 2 for c in column]) / len(column)) ** 0.5
+    print([round((c - m) / s, 2) for c in column])
+# column 을 풀어 쓰면:
+#   column = []
+#   for row in t_list:
+#       column.append(row[col])
+```
+
+결과:
+
+```
+[-1.22, 0.0, 1.22]
+[-1.22, 0.0, 1.22]
+```
+
+**NumPy 방식 - `axis=0`으로 칸마다 평균·표준편차를 구해서 표에서 빼고 나누기**
+
+```python
+t = np.array(t_list)
+print(t.mean(axis=0))
+print(t - t.mean(axis=0))
+```
+
+결과:
+
+```
+[ 2. 20.]
+[[ -1. -10.]
+ [  0.   0.]
+ [  1.  10.]]
+```
+
+`t.mean(axis=0)`은 칸마다 평균 2개 `[2. 20.]`예요. `(3, 2)` 표에서 이 2개를 빼면, **줄마다 같은 자리끼리** 빠져요. 0번 칸에서는 2, 1번 칸에서는 20이 빠졌어요. 02 K1의 "값 하나가 전부에 가 닿는" 브로드캐스팅이 **줄 하나가 모든 줄에 가 닿는** 모양으로 커졌어요.
+
+| | 0번 칸 | 1번 칸 |
+|---|---|---|
+| 0번 줄 | 1 - **2** = -1 | 10 - **20** = -10 |
+| 1번 줄 | 2 - **2** = 0 | 20 - **20** = 0 |
+| 2번 줄 | 3 - **2** = 1 | 30 - **20** = 10 |
+| 빼는 값 `t.mean(axis=0)` | 2 | 20 |
+
+표준편차로도 같은 식으로 나눠요.
+
+```python
+zt = (t - t.mean(axis=0)) / t.std(axis=0)
+print(zt)
+```
+
+결과:
+
+```
+[[-1.22 -1.22]
+ [ 0.    0.  ]
+ [ 1.22  1.22]]
+```
+
+01 방식의 결과와 같아요. 값의 크기는 10배 달랐지만(1~3 vs 10~30) 칸마다 자기 평균·자기 표준편차로 나눠서 같은 Z가 됐어요.
+
+실습 파일의 진짜 코드 (7-1, 8번, 9번, 14번 섹션):
+
+```python
+far = (np.abs(cols[i] - np.nanmean(cols[i])) > 2).sum()        # 7-1 (for 안)
+scaled = (oil - oil.min()) / (oil.max() - oil.min())            # 8-1 정규화
+zoil = (oil - oil.mean()) / oil.std()                           # 8-2 표준화
+zvib = (vib - np.nanmean(vib)) / np.nanstd(vib)                 # 8-3 빈 칸 있는 진동
+zabs = np.abs(zoil)                                             # 9
 print("    |Z| 가 가장 큰 값: %.4f / 그 시점 %d" % (zabs.max(), cycle[zabs.argmax()]))
+zthree = np.abs((three - three.mean(axis=0)) / three.std(axis=0))  # 14
 ```
 
-진동처럼 `nan`이 있는 열은 `np.nanmean`, `np.nanstd`로 바꿔 써요 (8-3).
+- 7-1: 같은 "2"로 세면 냉각효율 36개, 기름 온도 21개, 냉각 전력 11개, **진동 0개**예요. 고장 때 진동은 평소의 1.77배로 튀었는데도요.
+- 8-3: 네 센서를 Z로 바꿔 시점 47~50을 보면 진동이 2.93~3.36이에요. 7-1에서 0개였던 진동이 보여요.
+- 9: 기름 온도 `|Z|`가 3을 넘는 시점은 `[47 48 49 50]`, 가장 큰 값 3.3893은 시점 50이에요.
+- 14: 위의 `zt` 식과 같은 모양이에요. `three`는 `(50, 3)` 표(기름 온도·냉각효율·냉각전력)라서 결과도 `(50, 3)`이에요.
 
-### K7. 숨은 이상치 찾기 - 빼고 다시 재기, 사분위수(IQR)
+### K7. 숨은 이상치 찾기 - 빼고 다시 재기, 사분위수 (함정 ④)
 
-**왜 필요해요?** 줄넘기 기록이 거의 다 스무 개 남짓인데 한 칸에만 3000개가 있으면, 그 하나 때문에 "보통"의 기준(평균, 표준편차)이 크게 올라가요. 그러면 300개도 "평범"해 보여요.
+**하려는 일 ①:** 값 13개 중 눈으로 보면 300과 3000 두 개가 수상해요. 3시그마로 둘 다 잡히는지 보고 싶어요.
 
 ```python
 import numpy as np
+np.set_printoptions(precision=2, suppress=True)
 
-x = np.array([21, 20, 22, 21, 20, 21, 22, 20, 21, 20, 300, 3000.0])
+x = np.array([21, 20, 22, 21, 20, 21, 22, 20, 21, 22, 21, 300, 3000.0])
 print("평균 %.2f / 표준편차 %.2f / 중앙값 %.1f" % (x.mean(), x.std(), np.median(x)))
+```
 
+결과:
+
+```
+평균 271.62 / 표준편차 791.09 / 중앙값 21.0
+```
+
+```python
 z = np.abs(x - x.mean()) / x.std()
-print("3시그마 밖:", x[z > 3])
+print(z)
+print(x[z > 3])
 ```
 
 결과:
 
 ```
-평균 292.33 / 표준편차 820.00 / 중앙값 21.0
-3시그마 밖: [3000.]
+[0.32 0.32 0.32 0.32 0.32 0.32 0.32 0.32 0.32 0.32 0.32 0.04 3.45]
+[3000.]
 ```
 
-- 눈으로는 300과 3000 둘 다 수상한데 하나만 잡혀요.
-- 표준편차가 820이라서, 3시그마 밖이 되려면 평균에서 2460 넘게 떨어져야 해요. 300은 어림도 없어요.
-- 평균(292.33)과 **중앙값**(21.0, 줄 세웠을 때 가운데 값)이 크게 다르면 "한쪽으로 크게 치우쳤다"는 신호예요.
+**3000만 잡히고 300은 안 잡혔어요.** 300의 Z는 0.04예요. 평범한 20들(0.32)보다도 작아요.
 
-**해결 1 - 잡힌 걸 빼고 다시 재기**
+왜 그런지 숫자로 따라가요.
+
+| | 값 |
+|---|---|
+| 평균 | 271.62 - 3000 하나가 끌어올려서 300과 거의 같아졌어요 |
+| 표준편차 | 791.09 - 3000 하나가 키웠어요 |
+| 3시그마 밖이 되려면 | 평균에서 3 × 791.09 = 2373 넘게 떨어져야 해요 → 2645 넘어야 |
+| 300은 | 평균(271.62)에서 겨우 28 떨어져 있어요 |
+
+**함정 ④예요. 크게 튄 값(3000)이 평균과 표준편차를 끌어올려서, 다른 튄 값(300)을 평범해 보이게 만들었어요.** 임계값을 2나 1로 낮춰도 300의 Z는 0.04라서 안 잡혀요. 고칠 것은 임계값이 아니라 **평균과 표준편차(재는 기준)** 예요.
+
+> 💡 평균(271.62)과 중앙값(21.0)이 크게 다르면 "튄 값이 있다"는 신호예요 (02 K7의 함정 ③). 이럴 땐 Z를 그대로 믿지 않아요.
+
+---
+
+**하려는 일 ②:** 잡힌 3000을 빼고 평균·표준편차를 다시 재서, 다시 3시그마를 하고 싶어요.
+
+**01 방식 - for + if로 남길 값만 담아서 다시 재기**
 
 ```python
-import numpy as np
+x_list = [21, 20, 22, 21, 20, 21, 22, 20, 21, 22, 21, 300, 3000.0]
+kept = []
+for v in x_list:
+    if v != 3000.0:            # 1차에서 잡힌 값이 아니면
+        kept.append(v)
+print(len(kept), round(sum(kept) / len(kept), 2))
+```
 
-x = np.array([21, 20, 22, 21, 20, 21, 22, 20, 21, 20, 300, 3000.0])
+결과:
 
-keep = x < 3000                      # 1차에서 잡힌 3000 을 뺀 자리만 True
-m, s = x[keep].mean(), x[keep].std()
-print("뺀 뒤 평균 %.2f / 표준편차 %.2f" % (m, s))
+```
+12 44.25
+```
+
+**NumPy 방식 - True/False 표로 남길 자리 고르기 (K5)**
+
+```python
+keep = z <= 3                          # 1차에서 안 잡힌 자리만 True
+print(keep.sum())
+m, s = x[keep].mean(), x[keep].std()   # 남은 값만으로 다시 재요
+print("평균 %.2f / 표준편차 %.2f" % (m, s))
+```
+
+결과:
+
+```
+12
+평균 44.25 / 표준편차 77.11
+```
+
+`m, s = 값1, 값2`는 변수 두 개에 차례로 담는 파이썬 문법이에요.
+
+새로 잰 평균·표준편차로 **13개 전부**를 다시 재요.
+
+```python
 z2 = np.abs(x - m) / s
-print("다시 3시그마 밖:", x[z2 > 3])
+print(x[z2 > 3])
 ```
 
 결과:
 
 ```
-뺀 뒤 평균 46.18 / 표준편차 80.27
-다시 3시그마 밖: [ 300. 3000.]
+[ 300. 3000.]
 ```
 
-3000을 빼고 자(평균·표준편차)를 다시 만들었더니 300도 잡혔어요. 실습 파일 10-3은 이걸 **결과가 안 바뀔 때까지** 반복해요.
+표준편차가 791 → 77로 줄자 300도 잡혔어요. **3000을 버린 게 아니에요.** 평균·표준편차를 잴 때만 빼고, 판정은 13개 전부에 해요. 그래서 3000도 여전히 잡혀요.
 
-**해결 2 - 사분위수(IQR): 평균을 아예 안 쓰는 자**
+---
+
+**하려는 일 ③:** "잡힌 것을 빼고 다시 재기"를 **결과가 안 바뀔 때까지** 반복하고 싶어요. 실습 파일 10-3이 이거예요.
 
 ```python
-import numpy as np
+mask = np.ones(x.size, dtype=bool)     # 13칸 전부 True: "일단 다 멀쩡한 값으로 본다"
+for turn in range(1, 6):               # 안전장치: 최대 5번까지
+    m, s = x[mask].mean(), x[mask].std()
+    far = np.abs(x - m) / s > 3        # 이번 기준으로 13개 전부 판정
+    print(turn, "차: 멀쩡한 값", mask.sum(), "개 / 표준편차 %.2f / 잡힌 값" % s, x[far])
+    if np.array_equal(~far, mask):     # 이번에 안 잡힌 자리가 지난번과 같으면
+        print(turn, "차에서 결과가 안 바뀌어서 멈춰요")
+        break                          # 반복을 끝내요
+    mask = ~far                        # 다르면 잡힌 걸 빼고 한 번 더
+```
 
-x = np.array([21, 20, 22, 21, 20, 21, 22, 20, 21, 20, 300, 3000.0])
+결과:
 
+```
+1 차: 멀쩡한 값 13 개 / 표준편차 791.09 / 잡힌 값 [3000.]
+2 차: 멀쩡한 값 12 개 / 표준편차 77.11 / 잡힌 값 [ 300. 3000.]
+3 차: 멀쩡한 값 11 개 / 표준편차 0.74 / 잡힌 값 [ 300. 3000.]
+3 차에서 결과가 안 바뀌어서 멈춰요
+```
+
+한 줄씩 보면:
+
+| 코드 | 뜻 |
+|---|---|
+| `np.ones(x.size, dtype=bool)` | 13칸이 전부 True인 배열. `np.ones`(02 K3)에 "True/False로 만들어"(`dtype=bool`)를 붙였어요 |
+| `x[mask].mean()` | True 자리 값만으로 평균 (K5) |
+| `far = np.abs(x - m) / s > 3` | 새 기준으로 13개 전부를 판정 |
+| `~far` | 뒤집기 = "이번에 안 잡힌 자리" |
+| `np.array_equal(~far, mask)` | 지난번에 멀쩡하다고 본 자리와 같은가 |
+| `break` | for를 여기서 끝내요 (파이썬 기초) |
+| `mask = ~far` | 다르면 "이번에 안 잡힌 자리"를 새 기준으로 |
+
+| 차수 | 멀쩡한 값 | 표준편차 | 잡힌 값 |
+|---|---|---|---|
+| 1 | 13개 | 791.09 | 3000 |
+| 2 | 12개 | 77.11 | 300, 3000 |
+| 3 | 11개 | 0.74 | 300, 3000 (2차와 같음 → 멈춤) |
+
+**표준편차 칸을 세로로** 읽어요. 791 → 77 → 0.74로 줄어드는 동안 잡힌 개수가 1 → 2로 늘었어요.
+
+> ⚠️ 반복해서 뺄 때 조심할 점 두 가지예요. ① 너무 많이 빼면 표준편차가 계속 작아져서 멀쩡한 값까지 이상이 돼요. ② 뺀 값을 **지우면 안 돼요.** 3000은 설비가 정말 그만큼 걸렸을 수도, 센서가 고장 났을 수도 있어요. 이상 탐지는 "표시"하는 일이고, 지울지는 따로 정해요.
+
+---
+
+**하려는 일 ④:** 평균·표준편차를 **아예 안 쓰는** 기준으로 한 번에 찾고 싶어요. 사분위수(IQR)예요.
+
+**사분위수**는 값을 작은 것부터 줄 세웠을 때 25% 자리(1사분위수, Q1)와 75% 자리(3사분위수, Q3)의 값이에요. 50% 자리가 중앙값이에요.
+
+**01 방식 - 줄 세워서 그 자리 꺼내기**
+
+값이 13개면 자리 번호는 0~12예요. 25% 자리는 12 × 0.25 = **3번**, 75% 자리는 12 × 0.75 = **9번**이에요.
+
+```python
+s_list = sorted(x_list)
+print(s_list)
+print(s_list[3], s_list[9])
+```
+
+결과:
+
+```
+[20, 20, 20, 21, 21, 21, 21, 21, 22, 22, 22, 300, 3000.0]
+21 22
+```
+
+**NumPy 방식 - `np.percentile(배열, [25, 75])`**
+
+```python
 q1, q3 = np.percentile(x, [25, 75])
+print(q1, q3)
+```
+
+결과:
+
+```
+21.0 22.0
+```
+
+> 💡 자리 번호가 3.5처럼 딱 떨어지지 않으면 `np.percentile`은 양옆 두 값 사이를 비율대로 나눈 값을 줘요 (기본 방법 `'linear'`). 그래서 손으로 꺼낸 값과 조금 다를 수 있어요. 여기서는 13개라 딱 떨어지게 골랐어요.
+
+이제 가운데 절반이 퍼진 폭(**IQR**)과, 거기서 1.5배만큼 더 나간 경계를 정해요.
+
+```python
 iqr = q3 - q1
 low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
-print(q1, q3, iqr)
-print(low, high)
-print("바깥:", x[(x < low) | (x > high)])
+print(iqr, low, high)
+print(x[(x < low) | (x > high)])
 ```
 
 결과:
 
 ```
-20.0 22.0 2.0
-17.0 25.0
-바깥: [ 300. 3000.]
+1.0 19.5 23.5
+[ 300. 3000.]
 ```
 
-| 단계 | 뜻 | 이 예시 |
+| 단계 | 코드 | 이 예시 |
 |---|---|---|
-| `np.percentile(x, [25, 75])` | 작은 것부터 줄 세웠을 때 25% 자리, 75% 자리의 값 | 20.0, 22.0 |
-| `iqr = q3 - q1` | 가운데 절반이 퍼진 폭 | 2.0 |
-| `low`, `high` | 그 폭의 1.5배만큼 양쪽으로 더 나간 경계 | 17.0, 25.0 |
-| 경계 밖 | 수상한 값 | 300, 3000 |
+| 줄 세운 25% 자리, 75% 자리 | `np.percentile(x, [25, 75])` | 21, 22 |
+| 가운데 절반의 폭 | `iqr = q3 - q1` | 1 |
+| 아래 경계 | `q1 - 1.5 * iqr` | 19.5 |
+| 위 경계 | `q3 + 1.5 * iqr` | 23.5 |
+| 경계 밖 | `(x < low) \| (x > high)` | 300, 3000 |
 
-- 25%·75% **자리**만 보니까, 맨 끝 값이 3000이든 30000이든 경계가 안 변해요. 그래서 반복 없이 한 번에 찾아요.
+- **반복 없이 한 번에** 둘 다 찾았어요.
+- 25%·75% **자리**만 보니까, 맨 끝 값이 3000이든 30000이든 Q1·Q3가 안 바뀌어요. 그래서 큰 값에 끌려가지 않아요.
 - 1.5는 널리 쓰는 약속이에요. 왜 1.5인지는 08 단원에서 다뤄요.
 
-실습 파일의 진짜 코드 (10-1, 11-1):
+| | Z-score 1차 | 빼고 다시 재기 (반복) | 사분위수 (IQR) |
+|---|---|---|---|
+| 기준 | 평균·표준편차 (전부로) | 평균·표준편차 (잡힌 것 빼고) | 25%·75% 자리 |
+| 큰 값에 끌려가나 | 끌려가요 | 빼면서 덜 끌려가요 | 안 끌려가요 |
+| 이 예시 결과 | 3000만 | 300, 3000 | 300, 3000 |
+
+**서로 다른 방법이 같은 답을 내면 믿을 만해요.** 이게 검산이에요.
+
+실습 파일의 진짜 코드 (10번, 11번 섹션):
 
 ```python
-mean0, sd0 = ct.mean(), ct.std()
+mean0, sd0 = ct.mean(), ct.std()                       # 10-1 1차
 z0 = np.abs(ct - mean0) / sd0
-q1, q3 = np.percentile(ct, [25, 75])
+keep = z0 <= 3                                         # 10-2 2차
+mean1, sd1 = ct[keep].mean(), ct[keep].std()
+...
+for t in (1.0, 1.5, 2.0, 2.5, 3.0):                    # 11 임계값만 바꾸기
+    print("      |Z| > %.1f  ->  %2d 개  %s" % (t, (z0 > t).sum(), tick[z0 > t].astype(int)))
+q1, q3 = np.percentile(ct, [25, 75])                   # 11-1 사분위수
 far_iqr = (ct < low) | (ct > high)
 ```
 
-### K8. 흐름과 급변 - 차분 `np.diff`, 이동평균 `np.convolve`
+- 10-1: 사이클타임 50개는 평균 201.21, 표준편차 895.21, 중앙값 22.60이에요. 눈으로는 43·46·48·50이 수상한데 3시그마로는 **50 하나만** 잡혀요.
+- 10-3: 반복하면 1 → 2 → 3 → 4개로 늘고, 표준편차는 895.21 → 275.40 → 89.80 → 11.67 → 7.25로 줄어요. 5차에서 멈춰요.
+- 11: 1차 표준편차(895.21) 그대로 임계값만 1.0까지 내려도 `[48 50]` 2개뿐이에요. 기준(표준편차)이 망가졌는데 눈금만 바꾼 셈이에요. `for t in (1.0, 1.5, ...)`는 괄호 안 값을 하나씩 `t`에 담아 도는 for예요.
+- 11-1: 사분위수는 반복 없이 `[43 46 48 50]`을 찾아요. 10-3의 마지막 결과와 같아서 `True`예요.
 
-**왜 필요해요?** 기록 대신 "어제보다 얼마나 변했나"만 적으면 갑자기 변한 날이 바로 튀어나와요(차분). 반대로 며칠씩 묶어 평균 내면 들쭉날쭉이 줄어 흐름이 보여요(이동평균).
+### K8. 흐름과 급변 - 차분 `np.diff`, 이동평균 `np.convolve` (함정 ⑤)
+
+**하려는 일 ①:** 기름 온도가 **갑자기 변한 순간**을 찾고 싶어요. 값 자체가 아니라 "바로 앞보다 얼마나 변했나"를 봐요. 이걸 **차분**이라고 해요.
+
+**01 방식 - 이웃끼리 빼기**
 
 ```python
-import numpy as np
-
-oil = np.array([35.0, 35.0, 36.0, 58.0, 58.0])
-gap = np.diff(oil)
-print(gap, gap.size)
-print(gap.argmax())
-print(np.cumsum([1, 2, 3]))
+oil_list = [35.0, 35.0, 36.0, 58.0, 58.0]
+gaps = []
+for i in range(len(oil_list) - 1):            # 자리 0~3 (마지막 자리는 뒤가 없어요)
+    gaps.append(oil_list[i + 1] - oil_list[i])   # 뒤 값 - 앞 값
+print(gaps)
 ```
 
 결과:
 
 ```
-[ 0.  1. 22.  0.] 4
-2
-[1 3 6]
+[0.0, 1.0, 22.0, 0.0]
+```
+
+**NumPy 방식 - `np.diff`**
+
+```python
+import numpy as np
+np.set_printoptions(precision=2, suppress=True)
+
+oil = np.array(oil_list)
+gap = np.diff(oil)
+print(gap)
+print(oil.size, gap.size)
+```
+
+결과:
+
+```
+[ 0.  1. 22.  0.]
+5 4
 ```
 
 | `gap` 자리 | 계산 | 값 | 뜻 |
 |---|---|---|---|
 | 0 | oil[1] - oil[0] = 35 - 35 | 0 | 그대로 |
 | 1 | oil[2] - oil[1] = 36 - 35 | 1 | 조금 오름 |
-| 2 | oil[3] - oil[2] = 58 - 36 | **22** | 급변! |
+| 2 | oil[3] - oil[2] = 58 - 36 | **22** | 급변 |
 | 3 | oil[4] - oil[3] = 58 - 58 | 0 | 높은 채로 그대로 |
 
 - 값 5개 사이의 차이는 **4개**예요. 하나 줄어요.
-- `gap.argmax()`가 2예요. "2번 → 3번 사이에 가장 크게 올랐다"는 뜻이에요.
-- 마지막 자리는 0이에요. 58로 높아도 **더 변하지 않으면** 차분에는 안 보여요.
-- `np.cumsum`은 앞에서부터 차례로 더해 나간 값이에요. 차분을 다시 더해 원본으로 되돌리는 검산(13-2)에 써요.
+- 마지막 자리가 0이에요. 58로 높아도 **더 변하지 않으면** 차분에는 안 보여요. 차분은 "변한 순간"만 봐요.
+
+**어느 시점에서 어느 시점으로 변했나** - `argmax`(K6)로 자리를 찾고, 그 자리와 다음 자리의 시점을 꺼내요.
 
 ```python
-import numpy as np
-np.set_printoptions(precision=2, suppress=True)
+cycle = np.array([1, 2, 3, 4, 5])
+i = gap.argmax()
+print(i, cycle[i], "->", cycle[i + 1])
+```
 
-oil = np.array([35.0, 35.0, 36.0, 58.0, 58.0])
+결과:
+
+```
+2 3 -> 4
+```
+
+`gap[2]`는 `oil[3] - oil[2]`라서 "시점 3 → 4"예요. 그래서 `cycle[i]`와 `cycle[i + 1]`을 같이 찍어요.
+
+**0.5 넘게 변한 곳을 전부** 찾으려면, `gap`(4개)과 짝을 맞추려고 시점도 마지막 하나를 뺀 `cycle[:-1]`(4개)을 써요.
+
+```python
+print(cycle[:-1])
+print(cycle[:-1][np.abs(gap) > 0.5])
+```
+
+결과:
+
+```
+[1 2 3 4]
+[2 3]
+```
+
+`cycle[:-1]`은 "끝에서 하나 앞까지"(02 K5의 슬라이싱)예요. 길이가 같아야 K5처럼 짝이 맞아요. 결과는 변화가 **시작된** 시점(2 → 3, 3 → 4의 앞쪽)이에요.
+
+---
+
+**하려는 일 ②:** 차분을 제대로 냈는지 검산하고 싶어요. 차분을 다시 차례로 더하면 원본이 돌아와야 해요.
+
+앞에서부터 차례로 더해 나간 값을 **누적합**이라고 해요.
+
+**01 방식 - 더해 가며 담기**
+
+```python
+running = 0
+acc = []
+for g in gaps:
+    running = running + g      # 지금까지 합에 더해요
+    acc.append(running)
+print(acc)
+```
+
+결과:
+
+```
+[0.0, 1.0, 23.0, 23.0]
+```
+
+**NumPy 방식 - `np.cumsum`**
+
+```python
+print(np.cumsum(gap))
+```
+
+결과:
+
+```
+[ 0.  1. 23. 23.]
+```
+
+첫 값(35)에 누적합을 더하면 원본의 2번째부터 나와요. 첫 값 자리에는 더할 차이가 없으니 0을 하나 앞에 붙여요.
+
+```python
+back = oil[0] + np.concatenate([[0.0], np.cumsum(gap)])
+print(back)
+print(np.allclose(back, oil))
+```
+
+결과:
+
+```
+[35. 35. 36. 58. 58.]
+True
+```
+
+| 코드 | 뜻 |
+|---|---|
+| `np.cumsum(gap)` | 차이를 차례로 더한 값 4개 |
+| `np.concatenate([[0.0], ...])` | 맨 앞에 0을 붙여 한 줄로 이어요 → 5개 (`hstack`과 비슷해요) |
+| `oil[0] + ...` | 첫 값을 전부에 더해요 (02 K1) |
+| `np.allclose(back, oil)` | 아주 작은 소수 오차는 같다고 봐 주는 비교. 소수 계산에는 끝자리 오차가 남을 수 있어서 `==` 대신 써요 |
+
+---
+
+**하려는 일 ③:** 반대로 작은 흔들림을 지우고 **흐름**을 보고 싶어요. 연속한 3개씩 평균을 내며 한 칸씩 옮겨 가는 **이동평균**이에요.
+
+**01 방식 - 3칸씩 잘라 평균**
+
+```python
+ma_list = []
+for i in range(len(oil_list) - 3 + 1):     # 3칸을 놓을 수 있는 자리: 0, 1, 2
+    window = oil_list[i:i + 3]             # i번부터 3개
+    ma_list.append(sum(window) / 3)
+print(ma_list)
+```
+
+결과:
+
+```
+[35.333333333333336, 43.0, 50.666666666666664]
+```
+
+| 바퀴 | `i` | `window` | 평균 |
+|---|---|---|---|
+| 1 | 0 | `[35.0, 35.0, 36.0]` | 35.33 |
+| 2 | 1 | `[35.0, 36.0, 58.0]` | 43.0 |
+| 3 | 2 | `[36.0, 58.0, 58.0]` | 50.67 |
+
+**NumPy 방식 - `np.convolve`**
+
+```python
 print(np.ones(3) / 3)
 ma = np.convolve(oil, np.ones(3) / 3, mode="valid")
 print(ma, ma.size)
-print(oil[0:3].mean(), oil[1:4].mean(), oil[2:5].mean())
 ```
 
 결과:
@@ -846,20 +2063,58 @@ print(oil[0:3].mean(), oil[1:4].mean(), oil[2:5].mean())
 ```
 [0.33 0.33 0.33]
 [35.33 43.   50.67] 3
-35.333333333333336 43.0 50.666666666666664
 ```
 
-- `np.ones(3)`은 `[1. 1. 1.]`이에요. 3으로 나누면 `[0.33 0.33 0.33]`. 세 값에 1/3씩 곱해 더하면 평균이에요.
-- `np.convolve`는 이 세 칸짜리 "창"을 배열 위에 올려 계산하고 한 칸씩 밀어요. `mode="valid"`는 창이 배열 안에 온전히 들어가는 자리만 계산하라는 뜻이에요.
-- 결과는 5 - 3 + 1 = **3개**예요. 마지막 줄의 손 계산과 같아요 (아래 두 줄은 `set_printoptions`가 적용 안 되는 보통 숫자라 길게 나왔을 뿐이에요).
-- 원본은 36 → 58로 **수직 점프**인데, 이동평균은 35.33 → 43 → 50.67로 **완만한 경사**가 됐어요. 급변이 뭉개진 거예요 (함정 ⑤).
+| 코드 | 뜻 |
+|---|---|
+| `np.ones(3) / 3` | `[1/3, 1/3, 1/3]`. 세 값에 1/3씩 곱해 더하면 평균이에요 |
+| `np.convolve(oil, 위, ...)` | 그 3칸짜리를 `oil` 위에 올려 곱해 더하고, 한 칸씩 밀어요. 01 방식의 for가 하던 일이에요 |
+| `mode="valid"` | 3칸이 배열 안에 **온전히** 들어가는 자리만 계산해요 → 5 - 3 + 1 = **3개** |
 
-실습 파일의 진짜 코드 (12번, 13번):
+**함정 ⑤예요.** 원본은 36 → 58로 **한 번에** 뛰었는데, 이동평균은 35.33 → 43 → 50.67로 **완만하게** 올라가요. 급변이 이웃 값과 섞여서 뭉개졌어요. 그리고 개수가 5 → 3으로 줄어서, `ma[0]`(원본 0~2번의 평균)은 가운데인 **1번 자리**의 값인데 그냥 짝지으면 0번과 짝이 돼요.
+
+| | 차분 `np.diff` | 이동평균 `np.convolve` |
+|---|---|---|
+| 하는 일 | 바로 앞 값과의 차이 | 이웃 몇 개의 평균 |
+| 잘 보이는 것 | 갑자기 변한 **순간** | 전체 **흐름** |
+| 안 보이는 것 | 높은 채로 머무는 구간 (차이가 0) | 급변 (뭉개져요) |
+| 개수 | n - 1 | n - 창 크기 + 1 |
+| 이상 탐지에 | 변화가 시작된 시점 찾기 | 쓰지 않아요. 원본으로 해요 |
+
+---
+
+**하려는 일 ④:** 빈 칸이 있는 진동의 차분은 어떻게 될까요?
 
 ```python
-ma = np.convolve(oil, np.ones(k) / k, mode="valid")   # k = 5 -> 50개가 46개로
-gap = np.diff(oil)                                     # 50개가 49개로
+v = np.array([0.51, np.nan, 0.52, 0.53])
+print(np.diff(v))
+print(np.isnan(v).sum(), np.isnan(np.diff(v)).sum())
 ```
+
+결과:
+
+```
+[ nan  nan 0.01]
+1 2
+```
+
+nan 하나는 **앞 값과의 차이, 뒤 값과의 차이** 두 곳에 쓰여요. 그래서 nan 1개가 차분에서는 2개가 돼요. 이동평균에서는 더 번져요(3칸씩이면 최대 3자리). 그래서 순서는 **읽기 → 빈 칸 확인 → 빈 칸 처리 → 크기 맞추기 → 이상 탐지·흐름 보기**예요.
+
+실습 파일의 진짜 코드 (12번, 13번 섹션):
+
+```python
+ma = np.convolve(oil, np.ones(k) / k, mode="valid")      # 12 (k = 5)
+gap = np.diff(oil)                                        # 13
+print("    가장 크게 오른 곳: %.1f (시점 %d -> %d)"
+      % (gap.max(), cycle[gap.argmax()], cycle[gap.argmax() + 1]))
+print(cycle[:-1][np.abs(gap) > 1].astype(int))            # (print 안의 한 부분)
+back = oil[0] + np.concatenate([[0.0], np.cumsum(gap)])   # 13-2
+```
+
+- 12: 5개씩 묶어서 50개가 46개(50 - 5 + 1)가 돼요. 원본 뒤 6개 `[36.4 38.9 57.8 57.8 57.8 57.9]`가 이동평균으로는 `[36.34 36.86 41.16 45.44 49.74 54.04]`예요. 3시그마 밖이 원본 4개 → 이동평균 2개로 줄었어요.
+- 13: 가장 크게 오른 곳은 18.9(시점 46 → 47)예요. 1 넘게 변한 곳은 `[45 46]` 두 군데뿐이고, 47~50은 높은 채로 머물러서 안 걸려요. 그래서 **차분은 고장이 시작된 순간, Z-score는 고장이 이어지는 구간**을 잡아요.
+- 13-1: 냉각효율은 같은 순간(46 → 47)에 -28.57로 **반대 방향**으로 급변해요. 차분은 부호가 "어느 쪽으로"를 알려 줘요.
+- 13-3: 진동의 nan 6개가 차분에서는 **12개**가 돼요.
 
 ---
 
@@ -869,84 +2124,79 @@ gap = np.diff(oil)                                     # 50개가 49개로
 
 | 섹션 | 한 줄로 | 쓰는 핵심 코드 | 꼭 볼 결과 |
 |---|---|---|---|
-| 맨 위 | `import`, 화면 설정, `dp()`. 그대로 따라 쳐요 | - | - |
-| 0 | 두 파일의 첫 줄 보기, 숨은 글자(BOM) 찾기 | - | 글자 수 6 → 5 |
-| 1 | 센서 4개를 따로 읽고 하나로 묶기 | K1, K2, K3 | `(50, 4)`, size 200, 평균 201.21 |
+| 맨 위 | `import`, 화면 설정, `dp()`, 저장 폴더 만들기 | - | - |
+| 0 | 두 파일의 첫 줄 보기, 숨은 글자(BOM) | - | 글자 수 6 → 5 |
+| 1 | 센서 4개를 따로 읽고 하나로 묶기 | K1, K2, K3 | `(50, 4)`, size 200, 사이클타임 평균 201.21 |
 | 2 | 쌓는 방향 세 가지 | K2, K3 | `(3, 2)` `(2, 3)` `(6,)`, 뜻 없는 382.43 |
-| 3 | 길이가 안 맞으면 | K2 | 두 개는 ValueError, hstack은 `(99,)` |
-| ⭐ 4 | 빈 칸 있는 파일 읽기 | K1, K4 | loadtxt 오류, 열별 nan `[0 0 6 0 0 0]` |
-| ⭐ 5 | nan 함정 둘 (함정 ①·②) | K4, K5 | 평균 nan, `== nan`은 0개, 40 + 4 = 44 |
-| ⭐ 6 | nan 피해서 재기 | K4, K3 | 0.5660(44개) vs 0.4981(50개) |
-| 실습 ① | 진동·냉각효율 묶고 결측 세기 | K2, K4, K5 | 채우면 표준편차 0.1173 → 0.1101 |
-| 7 | 센서마다 자가 다르다 (함정 ③) | K5, K6 | 진동 0개, 냉각효율 36개 |
-| ⭐ 8 | 정규화와 표준화 | K6 | 화면의 `0.`은 0.0044, 진동이 3 근처로 |
+| 3 | 길이가 안 맞으면 | K2 | 두 개는 `ValueError`, `hstack`은 `(99,)` |
+| ⭐ 4 | 빈 칸 있는 파일 읽기 | K1, K4 | `loadtxt` 오류, 열별 nan `[0 0 6 0 0 0]` |
+| ⭐ 5 | nan 함정 둘 (함정 ①②) | K4, K5 | 평균 nan, `== nan`은 0개, 40 + 4 = 44 |
+| ⭐ 6 | nan 피해서 재기 | K4 | 0.5660(44개로) vs 0.4981(50개로) |
+| 실습 ① | 진동·냉각효율 묶고 빈 칸 세기·채우기 | K2, K4, K5 | 채우면 표준편차 0.1173 → 0.1101 |
+| 7 | 센서마다 값의 크기가 달라요 (함정 ③) | K5, K6 | 같은 "2"로 진동 0개, 냉각효율 36개 |
+| ⭐ 8 | 정규화와 표준화 | K6 | 화면의 `0.`은 0.0044, 진동 Z가 3 근처 |
 | ⭐ 9 | Z-score로 고르기 (3시그마) | K5, K6 | 시점 `[47 48 49 50]` |
-| ⭐ 10 | 이상치가 자기를 숨긴다 (함정 ④) | K6, K7 | 1 → 2 → 3 → 4개 |
-| 11 | 임계값 바꾸기, 사분위수로 검산 | K7 | IQR도 `[43 46 48 50]`, True |
+| ⭐ 10 | 튄 값이 다른 튄 값을 가려요 (함정 ④, 가장 중요) | K6, K7 | 1 → 2 → 3 → 4개 |
+| 11 | 임계값 바꾸기, 사분위수로 검산 | K7 | 1차로는 1.0까지 내려도 2개, IQR은 `[43 46 48 50]` |
 | 12 | 이동평균 (함정 ⑤) | K8 | 50 → 46개, 3시그마 밖 4 → 2개 |
 | 13 | 차분 | K8, K5 | 46 → 47에 +18.9, nan 6 → 12 |
-| ⭐ 14 | 센서별 판정을 모아 투표, status로 채점 | K3, K5, K6 | 두 개 이상 = `[47 48 49 50]`, True |
-| 15 | 정말 빠른가 (`time.perf_counter()`로 시간 재기) | - | 상자에는 103.9배, 이 컴퓨터에서 한 번 돌렸을 땐 62.7배. 기계마다 달라요. "두 결과가 같나: True"를 보세요 |
-| 실습 ② | 실린더압력에서 이상 시점 찾기 | K6, K7, K8 | 3시그마 0개 → 다시 재면 5개 |
+| ⭐ 14 | 센서별 판정 모으기, status로 채점 | K3, K5, K6 | 두 개 이상 = `[47 48 49 50]`, `True` |
+| 15 | 정말 빠른가 (시간 재기) | - | 몇십 배. 기계마다 달라요 |
+| ⭐ 실습 ② | 실린더압력에서 이상 시점 찾기 | K6, K7, K8 | 3시그마 0개 → 다시 재면 5개 |
 | 마무리 | 배운 함수, 함정 다섯 정리 | - | 읽기만 |
 
-아래는 ⭐ 섹션과 함정이 있는 섹션만 짧게 풀었어요. 전체 출력은 실습 파일의 `[실제 화면]` 상자에 있어요.
+아래는 ⭐ 섹션과 헷갈리기 쉬운 섹션만 짧게 풀었어요. 전체 출력은 실습 파일의 `[실제 화면]` 상자에 있어요.
 
-### 0. 숨은 글자 BOM
-
-유압쿨러 파일의 첫 칸을 `repr`(안 보이는 글자까지 보여 주는 함수)로 찍으면 `'\ufeffcycle'`이 나와요. 맨 앞의 `\ufeff`가 **BOM**이라는 안 보이는 표시예요. 엑셀에서 "CSV UTF-8"로 저장하면 붙어요. `encoding="utf-8-sig"`로 읽으면 떨어져서 글자 수가 6 → 5가 돼요. 다이캐스팅 파일에는 BOM이 없어요. `utf-8-sig`는 있으면 떼고 없으면 그대로 읽으니, 늘 붙여 두면 돼요.
-
-### 1~3. 묶기에서 조심할 두 가지
-
-- 1-2의 사이클타임 평균이 **201.21**이에요. 앞 3개는 20.7 근처인데 평균은 열 배예요. 최대 6170 하나가 끌어올렸어요. 10번의 복선이에요.
-- 2-1의 **382.43**은 오류 없이 나온 뜻 없는 숫자예요. `vstack`으로 쌓아서 `(4, 50)`(줄 = 센서)이 됐는데 `mean(axis=0)`을 하니 시점마다 "초 + 압력 + 압력 + 힘"을 섞어 평균 냈어요 (K3).
-- 3번의 `hstack`은 50개와 49개를 그냥 이어 `(99,)`를 줘요. 오류가 안 나니 합친 뒤 `shape`를 꼭 보세요.
-
-### 4. `loadtxt`는 멈추고 `genfromtxt`는 nan을 넣어요
+### 0. 첫 줄의 숨은 글자 (BOM)
 
 ```
-loadtxt    : ValueError - could not convert string '' to float64 at row 5, column 3.
-genfromtxt : shape (50, 6) / 읽기 성공
-vibration 앞 8개: [0.52 0.52 0.56 0.52 0.51  nan 0.51 0.52]
-열별 nan 개수: [0 0 6 0 0 0]
+다이캐스팅 첫 칸: '시점'
+유압쿨러   첫 칸: '﻿cycle'
 ```
 
-- `row 5`는 데이터 줄을 0부터 센 번호라서 cycle 6번 줄이에요. `column 3`은 1부터 세서 세 번째 칸(vibration)이에요 (K1).
-- 열별 nan 개수는 `np.isnan(cool).sum(axis=0)`이에요. K4 + K3을 합친 모양이에요. 빈 칸은 전부 진동 열에 있어요.
+- 첫 줄은 글자라서 NumPy 대신 파이썬 기본 `open(...).readline()`으로 한 줄만 읽어요. `.strip()`은 줄 끝의 줄바꿈 글자를 떼요.
+- `repr(값)`은 값을 **있는 그대로** 보여 줘요. 화면에 안 보이는 글자도 `﻿`처럼 적어 줘요.
+- 유압쿨러 첫 칸 앞의 `﻿`가 **BOM**이에요. 01에서 본 그 숨은 글자예요. `encoding="utf-8-sig"`로 읽으면 떨어져서 글자 수가 6 → 5가 돼요. 다이캐스팅 파일에는 없어요. `utf-8-sig`는 있으면 떼고 없으면 그대로 읽으니 늘 붙여 둬요.
 
-### 5. 함정 ①·② - 오류 없이 틀리는 nan
+### 1~3. 묶기에서 조심할 세 가지
 
-- **함정 ①**: 50개 중 6개만 비었는데 `vib.mean()`, `max`, `sum`, `std`가 전부 `nan`이에요.
-- **함정 ②**: `(vib == np.nan).sum()`은 **0**이에요. `np.isnan(vib).sum()`은 6이에요.
-- 빈 시점 `[ 6 13 20 27 34 41]`은 7칸마다 하나씩이에요. 이렇게 규칙적이면 우연보다 기록 방식을 먼저 의심해요.
-- 5-3: `(vib < 0.6).sum()`이 40, `(vib >= 0.6).sum()`이 4. 더하면 **44**예요. 50이 아니에요. nan은 어느 비교에도 False라 조용히 빠져요. **센 숫자를 더해 전체와 맞춰 보는 습관**(01 단원)이 여기서 빛나요.
+- 1-1의 `size 200` = 50 × 4. 묶은 뒤에는 `size`로 빠진 값이 없는지 봐요.
+- 1-2의 사이클타임 평균 **201.21**. 앞 3개는 20.7 근처인데 평균은 열 배예요. 최대 6170 하나가 끌어올렸어요. 10번의 예고예요.
+- 2-1의 **382.43**은 `vstack`한 `(4, 50)`에 `axis=0`을 써서 센서 넷을 섞은 뜻 없는 숫자예요 (K3).
+- 3번의 `hstack`은 50개와 49개를 그냥 이어 `(99,)`를 줘요. 오류가 안 나니 `shape`를 꼭 봐요.
 
-### 6. 몇 개로 나눈 평균인가
+1-2에는 `for i in range(4):` 안에서 `"%-10s 평균 %9.2f / 최대 %7.1f" % (names[i], sensors[:, i].mean(), sensors[:, i].max())`로 센서마다 한 줄씩 찍는 코드가 있어요. `%` 서식은 "시작하기 전에"를 보세요. 한글은 화면에서 2칸 폭이라 줄이 삐뚤게 보여도 코드가 틀린 게 아니에요.
 
-```
-성한 값의 개수      : 44 / 전체 50
-nansum / 성한 개수  : 0.5660
-nansum / 전체 50    : 0.4981
-```
+### 4~6. 빈 칸 6개가 하는 일
 
-`nanmean`은 44로 나눈 값(0.5660)이에요. 센서가 신호를 못 보낸 거라면 44개 평균이 맞고, 진동이 정말 0이었다면 50개 평균이 맞아요. 파일에는 이유가 안 적혀 있어요. 6-2의 `np.nanmean(cool, axis=0)`은 열마다 nan을 피해 평균을 내요.
+K4에서 정리한 표 그대로예요. 하나만 더 보면, 6-2에서 `cool.mean(axis=0)`은 `[25.5 37.7 nan 44.7 57.7 0.08]`처럼 **진동 열만** nan이고, `np.nanmean(cool, axis=0)`은 그 자리에 0.57을 내요. 맨 끝 0.08은 status 평균이에요 (50줄 중 4줄이 1이라 4 ÷ 50 = 0.08). 그리고 0번 칸 25.5는 cycle 번호의 평균이라 뜻이 없어요.
 
 ### 실습 ① - 평균으로 채우면 생기는 일
 
-`np.where(np.isnan(vib), np.nanmean(vib), vib)`는 "빈 칸이면 평균으로, 아니면 원래 값으로"예요 (K5). 채운 뒤 평균은 그대로(0.5660)인데 **표준편차는 0.1173 → 0.1101로 줄어요.** 평균과 똑같은 값 6개는 평균에서 0만큼 떨어져 있어서 흩어짐을 줄이기 때문이에요. 이상 탐지는 표준편차로 기준을 잡으니, 채웠다면 그 사실을 꼭 적어 둬요. 결측을 어떻게 처리할지는 07 단원에서 다뤄요.
+- ① `np.column_stack([vib, eff])` → `(50, 2)`.
+- ② `np.isnan(pair).sum(axis=0)` → `[6 0]`. 합 6이 4번에서 센 전체 nan 6과 같아요 (검산).
+- ④ 그냥 `mean(axis=0)`은 `[ nan 44.7]`, nan 짝 함수는 `0.5660 / 44.7038`. 앞 값은 44개, 뒤 값은 50개로 나눈 평균이에요.
+- ⑤ `np.where`로 채우면 평균 0.5660 그대로, 표준편차 0.1173 → 0.1101 (K5).
+- `"%.4f / %.4f" % tuple(배열)`은 값 2개짜리 배열을 `%` 자리 두 곳에 차례로 끼우려고 `tuple(...)`로 바꾼 거예요.
 
 ### 7. 함정 ③ - 같은 숫자 2, 다른 결과
 
-"평균에서 2 이상 떨어지면 이상"을 그대로 쓰면 냉각효율 36개, 오일온도 21개, 냉각전력 11개, **진동 0개**예요. 고장 때 진동은 평소의 1.77배로 튀었는데도요. 진동 값은 0.50~0.96이라 평균(0.566)에서 2 넘게 떨어질 수가 없어요 (K6의 첫 예시와 같은 상황).
+| 센서 | 범위 | 평균에서 2 넘게 떨어진 값 |
+|---|---|---|
+| oil_temperature | 35.30 ~ 57.90 | 21개 |
+| vibration | 0.50 ~ 0.96 | **0개** |
+| cooling_efficiency | 19.00 ~ 47.77 | 36개 |
+| cooling_power | 54.40 ~ 61.73 | 11개 |
 
-`status` 칸은 여기서 **보기만** 해요. 정답을 보고 규칙을 만들면 채점이 아니라서, 8~13번은 status 없이 규칙을 만들고 14번에서 맞춰 봐요.
+고장 때(47~50) 진동은 `[0.91 0.93 0.94 0.96]`으로 평소(1~45번 평균)의 1.77배인데 0개예요. `status`는 여기서 **보기만** 해요. 정답을 보고 규칙을 만들면 채점이 안 되니까, 8~13번은 status 없이 규칙을 만들고 14번에서 맞춰 봐요.
 
-### 8. 자를 통일하기 - 정규화의 약점 둘
+### 8. 정규화의 약점 둘, 표준화로 보이는 것
 
-- 8-1의 정규화 앞 5개가 `[0. 0. 0. 0. 0.]`으로 보여요. 진짜는 `0.0000 0.0044 0.0044 0.0044 0.0000`이에요. 화면 설정 때문이에요 ("시작하기 전에" 참고). **화면에 0이라고 값이 0인 건 아니에요.**
-- 약점 1: 튀는 값 4개가 자를 길게 늘려서 평소 값 45개가 전부 0.05 아래에 뭉쳐요.
-- 약점 2 (8-1-1): 새 값 62.0이 들어오면 1.1814로 1을 넘어요. `np.clip(값, 0, 1)`은 범위 밖 값을 0~1 안으로 잘라 넣는 함수인데, 얼마나 넘었는지는 사라져요.
-- 8-3: 네 센서를 표준화해서 시점 47~50을 나란히 놓으면 oil `+3.4` 근처, vib `+2.9~3.4`, eff `-3.4` 근처, pow `1` 근처예요. 7번에서 0개였던 진동이 보이기 시작해요. 부호도 봐요. 온도·진동은 올라가고(+), 냉각효율은 내려가고(-), 전력은 조용해요.
+- 8-1: 정규화 앞 5개가 `[0. 0. 0. 0. 0.]`으로 보이지만 진짜는 `0.0000 0.0044 0.0044 0.0044 0.0000`이에요 (화면 설정, K6).
+- 약점 ①: 튄 값 4개가 최댓값을 57.9로 늘려서, 평소 값 45개가 전부 0.05 아래에 몰려요. 평소 값끼리의 차이가 안 보여요.
+- 약점 ② (8-1-1): 새 값 62.0을 기존 기준으로 정규화하면 1.1814로 1을 넘어요. `np.clip`으로 1.0이 되지만 얼마나 넘었는지는 사라져요.
+- 8-2: 표준화한 `zoil`의 평균·표준편차를 찍으면 `-0.0000000000 / 1.0000000000`이에요. 평균이 0, 표준편차가 1이 됐어요. 앞의 `-`는 아주 작은 소수 오차예요.
+- 8-3: 시점 47~50의 Z를 세로로 놓으면 oil `3.37~3.39`, vib `2.93~3.36`, eff `-3.37~-3.4`, pow `-0.47~1.17`이에요. 온도·진동은 올라가고(+), 냉각효율은 내려가고(-), 전력은 평소와 비슷해요. "전력은 그대로인데 냉각효율이 떨어졌다"로 읽을 수 있지만, 고장 원인은 파일에 적혀 있지 않아요.
 
 ### 9. 3시그마로 고르기
 
@@ -955,13 +2205,16 @@ nansum / 전체 50    : 0.4981
 2 시그마 밖 개수 : 4 / 시점 [47 48 49 50]
 ```
 
-오일온도는 평소 절댓값 Z가 0.4 안팎, 고장 때 3.37 이상이라 사이가 비어 있어요. 그래서 임계값을 2로 하든 3으로 하든 같은 네 개가 걸려요. 진동(9-1)은 3으로는 3개(47을 놓침), 2로는 4개예요.
-
-> ⚠️ 진동의 빈 칸 6자리는 Z도 `nan`이고, `nan > 3`은 False라서 조용히 빠져요. "이상이 아니다"가 아니라 **"판정을 못 했다"** 예요. 결과에 같이 적어요.
+기름 온도는 평소 `|Z|`가 0.4 안팎, 고장 때 3.37 이상이라 그 사이가 비어 있어요. 그래서 임계값을 2로 하든 3으로 하든 같은 네 개예요. **임계값을 바꿔도 답이 안 바뀌면 경계가 뚜렷한 데이터예요.** 진동(9-1)은 3으로는 3개(47을 놓침), 2로는 4개예요. 진동의 빈 칸 6자리는 Z도 nan이라 조용히 빠져요 (K6 하려는 일 ⑥).
 
 ### 10. 함정 ④ - 이 단원에서 가장 중요한 장면
 
-눈으로 보면 사이클타임 41~50번에 `652.3`, `91.2`, `1885.3`, `6170.`이 있어요. 시점 43·46·48·50 네 개가 수상해요. 그런데 50개 전부로 3시그마를 하면 **1개(시점 50)만** 잡혀요. 2로 낮춰도 1개예요.
+```
+1~10 번 : [20.7 20.6 20.9 20.9 20.8 20.9 20.8 20.9 20.8 20.9]
+41~50번 : [  36.    36.2  652.3   21.3   21.6   91.2   38.1 1885.3   36.1 6170. ]
+```
+
+눈으로 보면 시점 43(652.3)·46(91.2)·48(1885.3)·50(6170) 네 개가 수상해요. 그런데:
 
 ```
 1차: 성한 값 50개 / 평균   201.21 / 표준편차   895.21 -> 3시그마 밖 1개 [50]
@@ -971,66 +2224,99 @@ nansum / 전체 50    : 0.4981
 5차: 성한 값 46개 / 평균    27.43 / 표준편차     7.25 -> 3시그마 밖 4개 [43 46 48 50]
 ```
 
-- **표준편차 칸을 세로로** 읽으세요. 895 → 7.25로 줄어드는 동안 찾은 개수는 1 → 4로 늘어요.
-- 범인은 임계값이 아니라 표준편차예요. 6170이 표준편차를 895까지 끌어올려 문턱을 2886까지 높였어요. **"이상한 값은 자기가 평균과 표준편차를 끌어올려 자기를 숨긴다."**
-- 평균 201.21과 중앙값 22.60이 9배 가까이 달라요. 이렇게 다르면 Z-score를 그대로 믿지 마세요.
-
-10-3의 반복문을 한 줄씩 보면:
-
-| 코드 | 뜻 |
-|---|---|
-| `mask = np.ones(ct.size, dtype=bool)` | 50칸이 전부 True인 표. "일단 다 성한 값으로 본다" |
-| `m, s = ct[mask].mean(), ct[mask].std()` | True 자리 값만으로 자를 다시 만들어요 (K5) |
-| `far = np.abs(ct - m) / s > 3` | 그 자로 50개 전부를 다시 재요 (K6) |
-| `if np.array_equal(~far, mask): break` | "이번에 안 걸린 자리"가 지난번과 같으면 멈춰요 |
-| `mask = ~far` | 다르면 걸린 걸 빼고 한 번 더 |
-
-`np.array_equal(a, b)`는 두 배열이 모양도 값도 완전히 같은지 True/False로 알려 줘요.
-
-> ⚠️ 너무 많이 빼면 표준편차가 계속 작아져서 멀쩡한 값까지 이상이 돼요. 그리고 뺀 값을 **지우면 안 돼요.** 이상 탐지는 "표시"하는 일이에요. 6170이 진짜 그만큼 걸린 건지, 센서 고장인지는 따로 확인할 일이에요.
+- 1차: 표준편차 895.21이면 3시그마 밖이 되려면 평균 201에서 2685 넘게, 즉 **2886을 넘어야** 해요. 1885.3도 못 넘어요.
+- 표준편차 칸을 세로로 읽으면 895 → 7.25로 줄어드는 동안 잡힌 개수가 1 → 4로 늘어서, 눈으로 센 네 개와 같아져요.
+- K7 하려는 일 ③의 작은 예시와 같은 반복이에요. **"이상한 값은 자기가 평균과 표준편차를 끌어올려 자기를 숨긴다."**
+- 평균 201.21과 중앙값 22.60이 9배 가까이 달라요. 이렇게 다르면 Z를 그대로 믿지 않아요.
 
 ### 11. 임계값을 바꿔도 소용없을 때
 
-1차 표준편차(895.21)로는 임계값을 1.0까지 내려도 2개(`[48 50]`)예요. 자가 고장 났는데 눈금만 바꾼 셈이에요. 마지막 차수 표준편차(7.25)로 재면 1.5·2.0·2.5·3.0이 전부 같은 4개를 줘요. **임계값을 조금 바꿨는데 답이 확 달라지면 그 판정은 아직 믿기 어려워요.** 11-1의 사분위수(K7)도 반복 없이 `[43 46 48 50]`을 줘요. 서로 다른 방법이 같은 답을 내면 믿을 만해요. 이게 검산이에요.
+| 임계값 | 1차 표준편차(895.21)로 | 마지막 표준편차(7.25)로 |
+|---|---|---|
+| 1.0 | 2개 `[48 50]` | 19개 |
+| 1.5 | 2개 | 4개 `[43 46 48 50]` |
+| 2.0 | 1개 `[50]` | 4개 |
+| 2.5 | 1개 | 4개 |
+| 3.0 | 1개 | 4개 |
 
-### 12. 함정 ⑤ - 이동평균은 급변을 뭉개요
+- 왼쪽: 기준(표준편차)이 망가진 채로는 임계값을 아무리 내려도 43·46이 안 잡혀요.
+- 오른쪽: 기준을 고치면 1.5~3.0이 전부 같은 4개예요. 1.0에서만 19개로 확 늘어요. **임계값을 조금 바꿨는데 답이 확 달라지면 그 판정은 아직 믿기 어려워요.**
+- 11-1: 사분위수 Q1 20.90, Q3 36.00, IQR 15.10, 경계 -1.75 ~ 58.65 → 바깥 `[43 46 48 50]`. 10-3과 같은 답이라 `True`예요.
 
-- 원본 뒤 6개 `[36.4 38.9 57.8 57.8 57.8 57.9]`가 이동평균으로는 `[36.34 36.86 41.16 45.44 49.74 54.04]`가 돼요. 수직 점프가 경사로 바뀌었어요.
-- 3시그마 밖이 원본 4개 → 이동평균 2개. 최댓값도 57.9 → 54.04로 깎였어요.
-- 개수가 50 → 46으로 줄어요. `ma[0]`은 원본 1~5번의 평균이니 가운데인 **3번 시점**의 값이에요. 그냥 cycle과 짝지으면 2칸씩 어긋나요.
-- 이동평균은 흐름을 볼 때 쓰고, 이상 탐지는 원본으로 해요.
+### 12~13. 이동평균은 흐름, 차분은 순간
 
-### 13. 차분 - 고장이 "시작된 순간"
+K8에서 정리한 그대로예요. 12-1의 `ma[0]`은 원본 1~5번의 평균(35.360)이라 가운데인 **3번 시점**의 값이에요. 그냥 `cycle`과 짝지으면 2칸씩 어긋나는데, 다행히 개수가 50과 46으로 달라서 짝지으려 하면 대부분 오류가 나요 (K2의 길이 오류).
 
-- 오일온도는 46 → 47에서 +18.9, 냉각효율은 같은 순간에 -28.57로 급변해요.
-- 1 이상 변한 곳은 `[45 46]` 두 군데뿐이에요. 48·49·50은 높지만 더 안 변해서 안 걸려요 (K8의 마지막 0과 같아요). 그래서 차분은 고장이 **시작된 순간**, Z-score는 고장이 **이어지는 구간**을 잡아요. 둘을 같이 써요.
-- 13-2: 첫 값 + 차분의 누적합(`cumsum`) = 원본. `np.allclose`(아주 작은 소수 오차는 같다고 봐 주는 비교)로 True가 나와요.
-- 13-3: 빈 칸 하나는 앞 차이와 뒤 차이 두 곳을 망쳐요. nan 6개가 **12개**가 돼요. 그래서 순서는 **읽기 → 결측 확인 → 결측 처리 → 자 맞추기 → 이상 탐지·흐름 보기**예요.
+> 💡 12번 상자 끝에 `mode="same"`도 나와요. 개수를 50으로 맞춰 주지만, 양 끝 두 칸씩은 배열 밖을 0으로 치고 계산해서 오류 없이 값이 작게 나와요. 이 가이드에서 따로 실행해 보지는 않았어요.
 
-### 14. 심판 셋의 투표 - 그리고 채점
+### 14. 센서 셋의 판정 모으기 - 그리고 채점
 
 ```python
-three = np.column_stack([oil, eff, power])
-zthree = np.abs((three - three.mean(axis=0)) / three.std(axis=0))
-hits = zthree > 2
-votes = hits.sum(axis=1)
+three = np.column_stack([oil, eff, power])                         # K2
+zthree = np.abs((three - three.mean(axis=0)) / three.std(axis=0))  # K6 하려는 일 ⑦
+hits = zthree > 2                                                  # (50, 3) True/False 표
+votes = hits.sum(axis=1)                                           # K3: 시점마다 몇 개 걸렸나
 ```
 
-- 둘째 줄은 K3(axis) + K6(Z-score)를 표 전체에 한 번에 해요. 열마다 자기 평균을 빼고 자기 표준편차로 나눠요. 결과도 `(50, 3)`이에요.
-- `hits.sum(axis=0)` = 센서별 걸린 개수 `[4 4 3]`, `hits.sum(axis=1)` = 시점별 걸린 센서 수(votes).
-- cooling_power 혼자 `[15 30 36]`을 가리켜요. status가 0인 정상 사이클이에요. 이렇게 이상이 아닌데 이상이라고 알리는 걸 **거짓 경보**라고 해요.
-- 한 개라도(any): 7개, **두 개 이상: 4개 `[47 48 49 50]`**, 셋 다(all): 0개. 거짓 경보는 센서마다 따로 나서, 동시에 걸리기를 요구하면 걸러져요.
-- 14-2에서 status가 1인 시점과 비교하면 `True`예요. status 없이 만든 규칙이 맞았어요.
+- 진동은 빈 칸이 있어서 빼고 세 센서로 해요 (네 센서로 하는 건 문제 8).
+- `hits.sum(axis=0)` = 센서별 걸린 개수 `[4 4 3]`. 그런데 cooling_power 혼자 `[15 30 36]`을 가리켜요. status가 0인 정상 사이클이에요. 이상이 아닌데 이상이라고 알리는 걸 **거짓 경보**라고 해요. 흔들리기만 하는 센서도 값이 많으면 몇 개는 2를 넘어요.
+- 하나라도 걸린 시점(any): 7개 `[15 30 36 47 48 49 50]`, **두 개 이상: 4개 `[47 48 49 50]`**, 셋 다(all): 0개. 거짓 경보는 센서마다 따로 나서, "동시에 두 개 이상"을 요구하면 걸러져요. 전력은 고장 때 조용해서 "셋 다"는 0개예요.
+- 14-2: 두 개 이상 걸린 시점과 status가 1인 시점이 같아서 `True`예요. status 없이 센서 숫자만으로 만든 규칙이 맞았어요.
+- 14-3: `score = zthree.sum(axis=1)`은 시점마다 세 센서 `|Z|`를 더한 값이에요. 가장 큰 시점은 50(7.959), 가장 조용한 시점은 41(0.513)이에요.
 
-> ⚠️ 너무 믿지는 마세요. ① 50줄짜리이고 고장이 맨 끝에 몰린 쉬운 데이터예요. ② 임계값 2는 사람이 정한 값이에요. ③ 고장이 난 **뒤**에 찾은 것(탐지)이지, 일어나기 **전**에 맞힌 것(예측)이 아니에요.
+> ⚠️ 너무 믿지는 마세요. ① 50줄짜리이고 고장이 맨 끝 네 줄에 몰린 쉬운 데이터예요. ② 임계값 2는 사람이 정한 값이에요 (3으로 올려도 "두 개 이상"은 그대로 `[47 48 49 50]`이라 그나마 믿을 만해요). ③ 고장이 난 **뒤**에 찾은 것(탐지)이지, 일어나기 **전**에 맞힌 것(예측)이 아니에요.
+
+### 15. 정말 빠른가
+
+```python
+t0 = time.perf_counter()
+total_loop = 0.0
+for v in big:                 # 01 방식 - 백만 번 하나씩
+    total_loop += v * 2
+t1 = time.perf_counter()
+...
+total_np = (big * 2).sum()    # NumPy 방식 - 한 번에
+```
+
+- `import time`의 `time.perf_counter()`는 시간을 정밀하게 재는 함수예요. 재기 전과 후에 한 번씩 불러서 빼면 걸린 시간이에요.
+- `total_loop += v * 2`는 `total_loop = total_loop + v * 2`를 줄여 쓴 거예요.
+- `np.arange(n, dtype=float)`는 0부터 999999까지를 **소수 배열**로 만들어요 (02 K3의 `arange`).
+- 이 컴퓨터에서 한 번 돌렸을 땐 for 0.2752초, NumPy 0.0045초로 **61.5배**였어요. 실습 파일 상자에는 103.9배라고 적혀 있어요. 기계마다, 돌릴 때마다 달라요. 볼 것은 "몇십 배"와 **"두 결과가 같나: True"** 예요.
 
 ### 실습 ② - 아래로 떨어진 값도 숨어요
 
-실린더압력은 50개 전부로 재면 3시그마 밖이 **0개**예요. 2시그마 밖 5개를 빼고 다시 재면 같은 3시그마로 5개(`[43 45 47 48 50]`)가 걸려요. 값은 `[108. 109. 114. 113. 108.]`로 평소(214~265)의 절반쯤이에요. 이번엔 **아래로** 떨어진 값이 표준편차를 키워 숨었어요. 절댓값을 쓰니 방향은 상관없어요.
+```
+① 평균 225.7800 / 표준편차 44.3460 / 중앙값 218.0
+② 3시그마 밖: 0 개
+   2시그마 밖: 5 개 / 시점 [43 45 47 48 50]
+③ 2시그마 밖을 빼면 남은 개수 45
+   다시 잰 평균 238.6000 / 표준편차 23.2555
+④ 다시 잰 값으로 3시그마 밖: 5 개 / 시점 [43 45 47 48 50]
+   그 시점의 실린더압력: [108. 109. 114. 113. 108.]
+⑤ 차분 최대 151.0 (시점 48 -> 49) / 최소 -157.0 (시점 42 -> 43)
+   20 이상 변한 곳: 9 개
+```
 
-**3시그마로 0개가 나오면 "이상 없음"이 아니라 "자를 의심하라"예요.** 평균과 중앙값 비교, 눈으로 보기, 빼고 다시 재기, 사분위수로 재기를 해 보세요.
+- ②만 보면 "이상 없음"인데, 표준편차만 44.35 → 23.26으로 바꾼 ④에서는 같은 3시그마로 5개가 걸려요.
+- 이번엔 평소(214~265)의 절반쯤인 값들이 **아래로** 떨어졌어요. 그 다섯이 표준편차를 키워 숨었어요. `|Z|`는 절댓값이라 위아래를 가리지 않아요.
+- **3시그마로 0개가 나오면 "이상 없음"이 아니라 "기준을 의심하라"예요.** 평균과 중앙값을 비교하고, 값을 눈으로 보고, 빼고 다시 재고, 사분위수로도 재 봐요.
+- ⑥은 결과를 CSV로 저장해요.
 
-마지막 ⑥은 결과를 `np.savetxt`로 CSV 파일에 저장해요. `comments=""`를 빼면 열 이름 줄 맨 앞에 `# `이 붙어요.
+```python
+report = np.column_stack([tick, cyl, z_cyl, z_cyl2])   # K2: 네 열을 표 하나로
+np.savetxt(os.path.join(OUT, "cylinder_zscore.csv"), report, delimiter=",",
+           header="시점,실린더압력,Z1차,Z재계산", comments="",
+           fmt="%.3f", encoding="utf-8-sig")
+```
+
+| 손잡이 | 뜻 |
+|---|---|
+| `np.savetxt(경로, 배열, ...)` | 배열을 글자 파일로 저장해요 (`loadtxt`의 반대) |
+| `header=` | 맨 윗줄에 적을 열 이름 |
+| `comments=""` | 빼면 열 이름 줄 맨 앞에 `# `이 붙어요 |
+| `fmt="%.3f"` | 숫자를 소수 셋째 자리까지 적어요 |
+
+저장 위치는 실습 파일 옆의 `outputs/03_NumPy_이상탐지/cylinder_zscore.csv`예요. 맨 위의 `os.makedirs(OUT, exist_ok=True)`가 이 폴더를 미리 만들어 둬요 (`exist_ok=True` = 이미 있어도 오류 내지 마).
 
 ---
 
@@ -1038,45 +2324,53 @@ votes = hits.sum(axis=1)
 
 ### 말로 답하기
 
-**1.** 진동 50개 중 6개가 빈 칸(`nan`)이에요. `vib.mean()`은 무엇을 돌려주나요? 빈 칸 개수는 어떻게 세나요? `(vib == np.nan).sum()`으로 세면 왜 안 되나요?
+**1.** 진동 50개 중 6개가 빈 칸(`nan`)이에요. `vib.mean()`은 무엇을 돌려주나요? 빈 칸 개수를 `(vib == np.nan).sum()`으로 세면 왜 안 되나요?
 
 <details><summary>정답 보기</summary>
 
-`vib.mean()`은 `nan`을 돌려줘요. nan이 하나라도 섞이면 계산 결과도 nan이에요 (함정 ①). 빈 칸은 `np.isnan(vib).sum()`으로 세요 → 6. `nan == nan`이 False라서 `== np.nan`으로는 하나도 못 찾아 0이 나와요 (함정 ②, K4).
+`vib.mean()`은 `nan`이에요. nan이 하나라도 섞이면 계산 결과도 nan이에요 (함정 ①). `nan == nan`이 False라서 `== np.nan`으로는 하나도 못 찾아 0이 나와요 (함정 ②). `np.isnan(vib).sum()`으로 세면 6이에요 (K4).
 
 </details>
 
-**2.** 온도(30~60)와 진동(0.5~1)에 "평균에서 2 넘게 떨어지면 이상"이라는 규칙을 똑같이 쓰면 무슨 일이 생기나요? 어떻게 고치나요?
+**2.** `np.nanmean(vib)`는 0.5660, `np.nansum(vib) / 50`은 0.4981이에요. 둘의 차이는 뭔가요? 어느 쪽이 맞나요?
 
 <details><summary>정답 보기</summary>
 
-진동은 값 자체가 1도 안 돼서 평균에서 2 넘게 떨어질 수가 없어요. 진짜 고장이어도 영원히 안 걸려요 (함정 ③). 반대로 값이 큰 센서는 평범한 흔들림도 많이 걸려요. Z-score(값 - 평균) ÷ 표준편차로 자를 맞춘 뒤 같은 임계값을 써요 (K6).
+`nanmean`은 멀쩡한 값 44개로 나눈 평균이고, 0.4981은 50개로 나눈 평균이에요. 빈 칸이 "못 잰 값"이면 44개 평균이, "진짜 0"이면 50개 평균이 맞아요. 파일에 이유가 없으니 빈 칸의 뜻부터 정해야 해요 (K4).
 
 </details>
 
-**3.** 사이클타임은 눈으로 4개가 수상한데 3시그마로는 1개만 잡혔어요. 임계값을 2나 1로 낮추면 해결되나요? 아니라면 무엇을 해야 하나요?
+**3.** 기름 온도(35~58)와 진동(0.5~1)에 "평균에서 2 넘게 떨어지면 이상"을 똑같이 쓰면 무슨 일이 생기나요? 어떻게 고치나요?
 
 <details><summary>정답 보기</summary>
 
-해결 안 돼요. 1.0까지 낮춰도 2개뿐이에요 (11번). 6170 하나가 표준편차를 895까지 키워서 문턱 자체가 너무 높아졌기 때문이에요. 고칠 건 임계값이 아니라 자(표준편차)예요. 잡힌 걸 빼고 다시 재거나(10-3), 평균을 안 쓰는 사분위수(IQR)로 재요(11-1, K7).
+진동은 값 자체가 1도 안 돼서 평균에서 2 넘게 떨어질 수가 없어요. 진짜 고장이어도 0개예요 (함정 ③). 값이 큰 센서는 평범한 흔들림도 많이 걸려요. Z-score `(값 - 평균) / 표준편차`로 "표준편차 몇 개"라는 같은 눈금으로 바꾼 뒤 같은 임계값을 써요 (K6).
 
 </details>
 
-**4.** 오일온도에 5개씩 이동평균을 내고 3시그마를 했더니 이상이 4개에서 2개로 줄었어요. 왜 그런가요? 갑자기 변한 순간을 보려면 무엇을 쓰나요?
+**4.** 사이클타임은 눈으로 4개가 수상한데 3시그마로는 1개만 잡혔어요. 임계값을 1로 낮추면 해결되나요? 아니라면 무엇을 해야 하나요?
 
 <details><summary>정답 보기</summary>
 
-이동평균은 이웃 값과 섞어 평균을 내서, 수직으로 튄 값이 완만한 경사로 뭉개져요 (함정 ⑤). 개수도 50 → 46으로 줄어 시점이 어긋나요. 급변은 바로 앞 값과의 차이인 차분(`np.diff`)으로 봐요 (K8).
+해결 안 돼요. 1.0까지 낮춰도 2개뿐이에요 (11번). 6170 하나가 표준편차를 895까지 키워서 기준 자체가 망가졌기 때문이에요. 잡힌 걸 빼고 평균·표준편차를 다시 재거나(10-3, K7), 평균을 안 쓰는 사분위수(IQR)로 재요(11-1, K7). 둘이 같은 답을 내면 믿을 만해요.
+
+</details>
+
+**5.** 기름 온도에 5개씩 이동평균을 내고 3시그마를 했더니 이상이 4개에서 2개로 줄었어요. 왜 그런가요? 갑자기 변한 순간은 무엇으로 보나요?
+
+<details><summary>정답 보기</summary>
+
+이동평균은 이웃 값과 섞어 평균을 내서, 한 번에 튄 값이 완만한 경사로 뭉개져요 (함정 ⑤). 개수도 50 → 46으로 줄어 시점이 어긋나요. 급변은 바로 앞 값과의 차이인 차분(`np.diff`)으로 봐요 (K8).
 
 </details>
 
 ### 코드로 풀기
 
-코딩 문제는 따로 파일에 있어요: [`데이터분석_실습/03_NumPy_센서데이터와_이상탐지_문제.py`](../데이터분석_실습/03_NumPy_센서데이터와_이상탐지_문제.py)
+코드 문제는 따로 파일로 준비돼 있어요. **[`데이터분석_실습/03_NumPy_센서데이터와_이상탐지_문제.py`](../데이터분석_실습/03_NumPy_센서데이터와_이상탐지_문제.py)**를 열어서 풀어 보세요. 결과 예측 2문제와 같은 두 CSV로 하는 코딩 6문제, 모두 8문제예요. 문제마다 연습하는 K번호가 적혀 있어요.
 
-- 문제 8개, 쉬움 → 어려움 순서예요. 결과 예측 2문제 + 같은 두 CSV로 새로 묻는 코딩 6문제예요.
 - 실행: `py 데이터분석_실습/03_NumPy_센서데이터와_이상탐지_문제.py`
-- 막히면 문제의 `[힌트]` → 이 가이드의 K번호 → 정답 파일(`03_NumPy_센서데이터와_이상탐지_정답.py`) 순서로 보세요.
+- 정답: [`데이터분석_실습/03_NumPy_센서데이터와_이상탐지_정답.py`](../데이터분석_실습/03_NumPy_센서데이터와_이상탐지_정답.py) (해설 포함)
+- 손 풀기가 먼저 필요하면 [`데이터분석_실습/03_NumPy_따라치기.py`](../데이터분석_실습/03_NumPy_따라치기.py)부터 해요.
 
 ---
 
@@ -1084,22 +2378,27 @@ votes = hits.sum(axis=1)
 
 | 화면에 나온 것 | 왜 그래요? | 이렇게 고쳐요 |
 |---|---|---|
-| `ModuleNotFoundError: No module named 'numpy'` | NumPy가 없는 파이썬으로 실행했어요 | `python` 대신 `py`로 실행해요 ([00_시작하기](00_시작하기.md)) |
+| `ModuleNotFoundError: No module named 'numpy'` | NumPy가 없는 파이썬으로 실행했어요 | `python` 대신 `py`로 실행해요. VS Code에서는 인터프리터를 `pythoncore-3.15-64`로 골라요 |
 | `FileNotFoundError` | 파이썬이 data 폴더를 못 찾았어요 | 실습 파일의 `dp()`나 문제 파일의 `DATA` 줄을 그대로 써요 |
-| `ValueError: could not convert string '' to float64 at row 5, column 3.` | `loadtxt`가 빈 칸을 만났어요 | `np.genfromtxt`로 읽어요 (K1) |
-| `TypeError: ... unexpected keyword argument 'skiprows'` | `genfromtxt`에 `skiprows`를 썼어요 (또는 반대) | `loadtxt`는 `skiprows`, `genfromtxt`는 `skip_header` |
-| `ValueError: all the input array dimensions ... size 50 and ... size 49` | 길이가 다른 배열을 `column_stack`/`vstack` 했어요 | 메시지 뒤쪽 숫자를 보고 길이를 맞춰요 (K2) |
-| 합쳤는데 `(99,)` 같은 이상한 모양 | `hstack`은 길이가 달라도 그냥 이어 붙여요 | 합친 뒤 `shape`·`size`를 확인해요 |
+| `ValueError: could not convert string '' to float64 at row 5, column 3.` | `loadtxt`가 빈 칸을 만났어요 | `np.genfromtxt`로 읽어요. row는 0부터, column은 1부터 세요 (K1) |
+| `TypeError: genfromtxt() got an unexpected keyword argument 'skiprows'` | `genfromtxt`에 `skiprows`를 썼어요 | `genfromtxt`는 `skip_header`, `loadtxt`는 `skiprows` (K1) |
+| `ValueError: all the input array dimensions ... size 50 and ... size 49` | 길이가 다른 배열을 `column_stack`·`vstack` 했어요 | 메시지 뒤쪽 숫자를 보고 길이를 맞춰요 (K2) |
+| 묶었는데 `(99,)` 같은 이상한 모양 | `hstack`은 길이가 달라도 그냥 이어 붙여요 | 묶은 뒤 `shape`·`size`를 확인해요 (K2) |
+| 센서별 평균인데 값 개수가 시점 수와 같음 | `vstack`(줄 = 센서)한 표에 `axis=0`을 썼어요 | `column_stack`으로 묶거나 `.T`로 바꿔요. 개수 확인 (K3) |
 | 평균이 `nan` | 배열에 빈 칸이 섞였어요 | `np.isnan(x).sum()`으로 확인 후 `np.nanmean` (K4) |
-| `(x == np.nan).sum()`이 0 | `nan == nan`은 항상 False예요 | `np.isnan(x)`를 써요 |
-| 조건으로 센 개수의 합이 전체보다 작음 | nan은 어느 비교에도 False라 빠져요 | 빈 칸 개수를 따로 세어 더해 봐요 (40 + 4 + 6 = 50) |
-| `ValueError: The truth value of an array ... is ambiguous` | 배열에 `not`, `and`, `or`, `if 배열:`을 썼어요 | 뒤집기는 `~`, "그리고"는 `&`, "또는"은 세로 막대 기호, 묻기는 `.any()`/`.all()` (K5) |
-| 화면에 `0.`인데 0이 아닌 것 같음 | `set_printoptions(precision=2)` 때문에 반올림해 보여요 | `"%.4f" % 값`으로 다시 찍어요 |
-| 평균이 이상하게 큼 (201.21) | 큰 이상치 하나가 끌어올렸어요 | 중앙값(`np.median`)과 비교해요 |
-| 3시그마로 0개 또는 너무 적게 걸림 | 큰 이상치가 표준편차를 부풀렸어요 | 빼고 다시 재기, IQR로 검산 (K7) |
-| 이동평균과 시점을 짝지으니 개수 오류 | `mode="valid"`라 50 → 46개가 됐어요 | 가운데 시점(`ma[0]` = 3번)으로 맞춰요 (K8) |
-| 저장한 CSV 첫 줄이 `# 시점,...` | `np.savetxt`의 기본값이 맨 앞에 `# `을 붙여요 | `comments=""`를 넣어요 |
-| 열 이름 비교가 이상하게 안 맞음 | 맨 앞에 BOM이 붙은 채로 읽었어요 | `encoding="utf-8-sig"`로 읽어요 |
+| `(x == np.nan).sum()`이 0 | `nan == nan`은 언제나 False예요 | `np.isnan(x)`를 써요 (K4) |
+| 조건으로 센 개수의 합이 전체보다 작음 | nan은 어느 비교에도 False라 빠져요 | 빈 칸 개수를 따로 세어 더해 봐요 (40 + 4 + 6 = 50) (K4) |
+| `AttributeError: 'numpy.ndarray' object has no attribute 'nanmean'` | `x.nanmean()`처럼 점으로 불렀어요 | `np.nanmean(x)` (K4) |
+| `ValueError: The truth value of an array with more than one element is ambiguous...` | 배열에 `not`·`and`·`or`를 썼어요 | `~`·`&`·`\|`로 바꾸고 조건마다 괄호 (K5) |
+| 시점이 `[47. 48. 49. 50.]`처럼 찍힘 | 소수 배열에서 꺼냈어요 | `.astype(int)` (K5) |
+| 화면에 `0.`인데 0이 아닌 것 같음 | `set_printoptions(precision=2)` 때문에 둘째 자리까지만 보여요 | 값 하나를 꺼내 찍거나 `"%.4f" % 값` (시작하기 전에, K6) |
+| Z-score에 nan이 섞임 | 빈 칸이 있는 열을 `mean`·`std`로 표준화했어요 | `np.nanmean`·`np.nanstd`로 바꿔요. 빈 칸 자리는 "판정 못 함"으로 적어요 (K6) |
+| 평균이 이상하게 큼 (201.21) | 큰 튄 값 하나가 끌어올렸어요 | 중앙값(`np.median`)과 비교해요 (K7) |
+| 3시그마로 0개 또는 너무 적게 걸림 | 튄 값이 표준편차를 부풀렸어요 | 빼고 다시 재기, IQR로 검산 (K7) |
+| 차분과 시점을 짝지으니 개수 오류 | 차분은 하나 적어요 (50 → 49) | `cycle[:-1]`과 짝지어요 (K8) |
+| 이동평균과 시점을 짝지으니 개수 오류 | `mode="valid"`라 개수가 줄었어요 (50 → 46) | 가운데 시점으로 맞춰요. 이상 탐지는 원본으로 (K8) |
+| 저장한 CSV 첫 줄이 `# 시점,...` | `np.savetxt`가 기본으로 맨 앞에 `# `을 붙여요 | `comments=""`를 넣어요 (실습 ②) |
+| 표의 칸이 삐뚤게 보임 | 한글은 화면에서 2칸 폭이라서예요 | 코드가 틀린 게 아니에요 |
 
 ---
 
@@ -1109,41 +2408,43 @@ votes = hits.sum(axis=1)
 
 | 용어 | 쉬운 뜻 | 예시 |
 |---|---|---|
-| 배열 | NumPy의 숫자 묶음 그릇. 한꺼번에 계산돼요 | `np.array([35.3, 35.4])` |
-| `shape` | 배열의 모양 (줄, 칸) | `(50, 4)` |
-| `loadtxt` | 파일을 숫자 표로 읽기. 빈 칸에서 멈춰요 | `np.loadtxt(..., skiprows=1)` |
-| `genfromtxt` | 파일을 읽고 빈 칸에 `nan`을 넣어요 | `np.genfromtxt(..., skip_header=1)` |
-| `column_stack` | 1차원 배열들을 칸으로 세워 표 하나로 | `(50,)` 4개 → `(50, 4)` |
-| `axis` | 계산 방향. 0은 열마다, 1은 줄마다 | `t.mean(axis=0)` |
+| `set_printoptions` | 배열을 **화면에 찍는 모양**만 정해요. 값은 안 바뀌어요 | `precision=2` → 둘째 자리까지 보임 |
+| `genfromtxt` | 파일을 숫자 표로 읽고, 빈 칸에 `nan`을 넣어요 | `np.genfromtxt(..., skip_header=1)` |
+| `column_stack` | 1차원 배열들을 칸(열)으로 세워 표 하나로 | `(50,)` 4개 → `(50, 4)` |
+| `vstack` / `hstack` | 위아래로 쌓기(줄이 됨) / 한 줄로 잇기 | `(2, 3)` / `(6,)` |
+| `.T` | 줄과 칸을 바꾸기 (전치) | `(4, 50)` → `(50, 4)` |
 | 결측 | 값이 비어 있는 것 | 진동의 빈 칸 6개 |
-| `nan` | "값 없음" 표시. 섞이면 계산도 nan | `[0.52  nan 0.56]` |
+| `nan` | "값 없음" 표시. 섞이면 계산 결과도 nan | `[0.52  nan 0.56]` |
 | `isnan` | 값마다 "nan이야?"를 물어요 | `np.isnan(vib).sum()` → 6 |
-| `nanmean` | nan을 빼고 낸 평균 (성한 개수로 나눠요) | `np.nanmean(vib)` → 0.5660 |
-| 조건 표 (불리언 배열) | True/False만 담은 배열 | `temp > 50` |
-| `~`, `&`, 세로 막대 기호 | 뒤집기, 그리고, 또는 (K5) | `~np.isnan(x)` |
-| 표준편차 | 평균에서 보통 얼마나 떨어져 있나 | oil 5.96 |
-| Z-score (표준화) | (값 - 평균) ÷ 표준편차 | 9 → 2.0 |
-| 3시그마 규칙 | 절댓값 Z가 3을 넘으면 이상으로 봐요 | `np.abs(z) > 3` |
+| `nanmean` 등 | nan을 건너뛰고 계산. **멀쩡한 개수로** 나눠요 | `np.nanmean(vib)` → 0.5660 |
+| `np.where(조건, A, B)` | 조건이 맞으면 A, 아니면 B를 담은 새 배열 | 빈 칸을 평균으로 채우기 |
+| 표준화 / Z-score | (값 - 평균) ÷ 표준편차. "표준편차 몇 개만큼 떨어졌나" | 9 → 2.0 |
+| 정규화 | (값 - 최솟값) ÷ (최댓값 - 최솟값). 0~1로 옮기기 | 9 → 1.0 |
+| `np.abs` | 값마다 부호 없애기 (절댓값) | `np.abs(z) > 3` |
 | 임계값 | 정상과 이상을 가르는 기준 숫자 | 3, 2 |
+| 3시그마 규칙 | `|Z|`가 3을 넘으면 이상으로 봐요. 시그마 = 표준편차 | `np.abs(z) > 3` |
 | 이상치 | 다른 값들에서 멀리 떨어진 값. 틀린 값이라는 뜻은 아니에요 | 사이클타임 6170 |
 | `argmax` / `argmin` | 가장 큰 / 작은 값의 **자리** | `cycle[zabs.argmax()]` → 50 |
-| 사분위수 / IQR | 25%·75% 자리의 값 / 그 사이 폭 | Q1 20.90, Q3 36.00, IQR 15.10 |
+| 사분위수 / IQR | 줄 세운 25%·75% 자리의 값 / 그 사이 폭 | Q1 20.90, Q3 36.00, IQR 15.10 |
+| `percentile` | "몇 % 자리의 값"을 꺼내는 함수 | `np.percentile(ct, [25, 75])` |
 | 차분 | 바로 앞 값과의 차이. 개수가 하나 줄어요 | `np.diff(oil)` |
-| 이동평균 | 몇 개씩 묶어 평균 내며 한 칸씩 이동 | 5개씩 → 50개가 46개 |
+| 이동평균 | 연속한 몇 개씩 평균 내며 한 칸씩 옮기기 | 5개씩 → 50개가 46개 |
+| `any` / `all` | 하나라도 True? / 전부 True? | `hits.any(axis=1)` |
 
 ### 나중에 다시 나올 말 (지금은 이름만 알아 둬요)
 
 | 용어 | 쉬운 뜻 | 다시 나오는 곳 |
 |---|---|---|
-| BOM | 파일 맨 앞의 안 보이는 표시 | 04 (pandas로 읽을 때) |
-| 정규화 (Min-Max) | 값을 0~1 사이로 옮기기 | 08, 11 |
-| `np.where` | 조건이 맞으면 A, 아니면 B | 07 (결측 채우기) |
-| `percentile` | "몇 % 자리의 값"을 꺼내는 함수 | 08 (왜 1.5배인지) |
-| `clip` | 값을 위아래 범위 안으로 잘라 넣기 | 08 |
-| `cumsum` | 앞에서부터 누적한 합 | 필요할 때 |
-| 거짓 경보 | 이상이 아닌데 이상이라고 알림 | 11 |
+| 결측 처리 (지우기·채우기) | 빈 칸을 지울지, 무엇으로 채울지 정하기 | 07 (결측치) |
+| IQR의 1.5배 | 사분위수 경계를 왜 1.5배로 잡나 | 08 (이상치) 6번 |
+| `np.clip` | 값을 위아래 범위 안으로 잘라 넣기 | 08 |
+| `np.cumsum` | 앞에서부터 차례로 더한 값 (누적합) | 필요할 때 |
+| `np.allclose` | 아주 작은 소수 오차는 같다고 봐 주는 비교 | 검산할 때 |
+| `np.savetxt` | 배열을 CSV 같은 글자 파일로 저장 | 04부터는 Pandas의 `to_csv` |
+| 거짓 경보 | 이상이 아닌데 이상이라고 알림 | 11 (종합실습) |
 | 탐지 vs 예측 | 일어난 뒤 찾기 vs 일어나기 전에 맞히기 | 11 |
-| 표준편차의 분모 N / N-1 | NumPy는 N, pandas는 N-1이 기본 | 04 (11-2에서 비교) |
+| 표준편차의 분모 N / N-1 | NumPy는 N(`ddof=0`), Pandas는 N-1(`ddof=1`)이 기본 | 04 (11-2에서 비교) |
+| BOM | 파일 맨 앞의 안 보이는 표시 | 04 (Pandas로 읽을 때) |
 
 ---
 
@@ -1151,53 +2452,61 @@ votes = hits.sum(axis=1)
 
 여기부터는 안 읽어도 04로 넘어갈 수 있어요. 궁금할 때 보세요.
 
-### 실습 파일에 자주 나오는 `%` 서식
-
-실습 파일은 `print("평균 %.2f / 시점 %d" % (값1, 값2))` 모양을 많이 써요. 글자 속 `%` 자리에 값을 차례로 끼워 넣는 방법이에요.
-
-| 표시 | 뜻 | 01 단원의 f-string으로 쓰면 |
-|---|---|---|
-| `%.2f` | 소수 둘째 자리까지 | `{x:.2f}` |
-| `%9.2f` | 9칸을 잡고 소수 둘째 자리까지 | `{x:9.2f}` |
-| `%d` | 정수 (소수점 아래는 버려요) | `{int(x)}` |
-| `%-10s` | 10칸을 잡고 왼쪽에 붙인 글자 | `{s:<10}` |
-
 ### 왜 하필 3시그마예요?
 
-값이 좌우 대칭인 산 모양으로 퍼져 있으면 절댓값 Z가 3을 넘는 값은 0.3% 정도(천 개 중 셋 꼴)라서 3을 기준으로 많이 써요. 다만 "산 모양"이 전제예요. 10번의 사이클타임처럼 한쪽으로 크게 치우친 데이터에서는 잘 안 맞아요. 2나 4를 쓰는 현장도 있어요.
+값이 좌우 대칭인 산 모양(정규분포)으로 퍼져 있으면 `|Z|`가 3을 넘는 값은 0.3% 정도(천 개 중 셋 꼴)라서 3을 기준으로 많이 써요. 실습 파일 9번 주석에도 같은 설명이 있어요. 다만 "산 모양"이 전제예요. 10번의 사이클타임처럼 한쪽으로 크게 치우친 데이터에서는 잘 안 맞아요. 2나 4를 쓰는 현장도 있어요.
+
+### 값이 적으면 3시그마로는 아예 못 잡아요
+
+K7 예시를 만들면서 값 9개짜리(`[20, 21, 21, 22, 22, 23, 24, 300, 3000]`)로 먼저 해 봤는데, 3000의 `|Z|`가 2.82라서 3을 못 넘었어요. 8개를 전부 20으로 두고 하나만 3000으로 해도 2.83이었어요. 값이 n개면 `|Z|`가 넘을 수 있는 최댓값이 √(n-1)로 정해져 있다고 알려져 있어요 (9개면 √8 ≈ 2.83, 실행 결과와 같아요). 그래서 K7 예시는 13개로 만들었어요. 50개짜리 실습 데이터는 √49 = 7까지라서 괜찮아요. (9개짜리 두 경우는 직접 실행해 확인했어요. "n개면 언제나 √(n-1)까지"라는 일반 규칙은 출처를 찾아 확인하지 않았어요. **확인 필요**)
+
+### NumPy는 왜 빠른가요?
+
+실습 파일 15번 상자에는 "for는 파이썬이 백만 번 한 걸음씩 계산하고, NumPy는 백만 개를 C 언어로 만든 계산 부분에 한 번에 넘긴다"고 적혀 있어요. 02의 "더 알고 싶으면"에서 본 것처럼, 배열은 자료형이 하나라 값들이 같은 크기로 나란히 놓여서 한 번에 훑기 쉬워요.
 
 ### 참고 자료
 
-아래 1~6번은 이번에 링크를 직접 열어서 해당 함수의 공식 문서가 맞는지 확인했어요. 7번은 웹 검색 결과로 찾았고 본문은 직접 열어 보지 않았어요. 모두 영어예요. 초보자용 한국어 공식 번역은 이번 검색에서 찾지 못했어요.
+1. **NumPy 공식 - numpy.genfromtxt (영어)**
+   https://numpy.org/doc/stable/reference/generated/numpy.genfromtxt.html
+   K1. `skip_header`, `usecols`, 빈 칸 처리(`missing_values`, `filling_values`) 손잡이 설명이에요.
 
-1. **NumPy `genfromtxt` 공식 문서** - https://numpy.org/doc/stable/reference/generated/numpy.genfromtxt.html
-   K1, 4번 섹션. `skip_header`(건너뛸 줄 수), `usecols`(읽을 열), `missing_values`(빈 칸으로 볼 글자), `filling_values`(빈 칸에 nan 대신 넣을 값) 손잡이가 설명돼 있어요.
+2. **NumPy 공식 - Importing data with genfromtxt (영어)**
+   https://numpy.org/doc/stable/user/basics.io.genfromtxt.html
+   K1을 예제와 함께 길게 설명해요. 빈 칸이 어떻게 채워지는지 나와요.
 
-2. **NumPy 사용자 안내서 - Importing data with genfromtxt** - https://numpy.org/devdocs/user/basics.io.genfromtxt.html
-   `genfromtxt`를 예제와 함께 길게 설명해요. 빈 칸이 소수 열이면 기본으로 `nan`이 들어간다는 내용이 있어요. 4번과 실습 ①을 더 깊게 볼 때 읽어요.
+3. **NumPy 공식 - numpy.nanmean (영어)**
+   https://numpy.org/doc/stable/reference/generated/numpy.nanmean.html
+   K4. nan을 무시하고 평균을 낸다는 설명이에요.
 
-3. **NumPy `nanmean` 공식 문서** - https://numpy.org/doc/2.3/reference/generated/numpy.nanmean.html
-   K4, 5·6번. 값이 전부 nan인 칸은 결과가 nan이고 경고(RuntimeWarning)가 난다고 적혀 있어요.
+4. **NumPy 공식 - numpy.column_stack (영어)**
+   https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html
+   K2. 1차원 배열들을 칸으로 세워 2차원 배열을 만든다는 설명이에요.
 
-4. **NumPy `column_stack` 공식 문서** - https://numpy.org/devdocs/reference/generated/numpy.column_stack.html
-   K2, 1~3번. 1차원 배열들을 열로 세워 2차원 배열 하나를 만든다고 설명해요.
+5. **NumPy 공식 - numpy.diff (영어)**
+   https://numpy.org/doc/stable/reference/generated/numpy.diff.html
+   K8. 핵심 식 `out[i] = a[i+1] - a[i]`가 K8의 따라가기 표와 같아요.
 
-5. **NumPy `diff` 공식 문서** - https://numpy.org/doc/2.0/reference/generated/numpy.diff.html
-   K8, 13번. 핵심 식은 `out[i] = a[i+1] - a[i]`예요. K8의 따라가기 표와 같은 식이에요.
+6. **NumPy 공식 - numpy.percentile (영어)**
+   https://numpy.org/doc/stable/reference/generated/numpy.percentile.html
+   K7. 계산 방법(`method`)이 여러 가지이고 기본은 `'linear'`라는 설명이 있어요.
 
-6. **NumPy `percentile` 공식 문서 (1.22판)** - https://numpy.org/doc/1.22/reference/generated/numpy.percentile.html
-   K7, 11-1. 계산 방법(`method`)이 여러 가지이고 기본은 `'linear'`예요. 옛 판 링크예요.
+7. **NumPy 공식 - numpy.convolve (영어)**
+   https://numpy.org/doc/stable/reference/generated/numpy.convolve.html
+   K8. `mode`의 `'full'`·`'same'`·`'valid'` 차이가 나와요.
 
-7. **NumPy: the absolute basics for beginners** - https://numpy.org/doc/stable/user/absolute_beginners
-   NumPy 공식 초보자 안내서예요. 배열이 무엇인지, 리스트와 무엇이 다른지부터 설명해요. 02 단원 내용이 흐릿하면 먼저 보세요. (검색 결과로 찾았고, 본문은 직접 열어 보지 않았어요.)
+8. **NumPy 공식 - NumPy: the absolute basics for beginners (영어)**
+   https://numpy.org/doc/stable/user/absolute_beginners.html
+   02 내용(배열, shape, 인덱싱, axis)이 흐릿하면 먼저 보세요.
+
+> 확인 범위: 위 8개 링크는 이번에 가이드를 고쳐 쓰면서 모두 직접 열어 봤어요 (NumPy 2.5 문서). 각 줄에 적은 내용(`skip_header`·`filling_values` 손잡이, 소수 열의 빈 칸 기본값이 `nan`, `nanmean` 한 줄 설명, `column_stack` 한 줄 설명, `diff`의 식, `percentile`의 기본 `'linear'`, `convolve`의 `'valid'`·`'same'`)이 그 페이지에 있는 것까지 확인했어요. 전부 영어이고, 한국어 공식 번역은 찾아보지 않았어요.
 
 ---
 
 ## 다음 단원 미리보기
 
-04는 **Pandas**예요. 이 단원에서 불편했던 두 가지를 풀어 줘요.
+04(교재 12단원)는 **Pandas**예요. 이 단원에서 불편했던 두 가지를 풀어 줘요.
 
 1. 열을 번호(`usecols=2`, `cool[:, 2]`)로 골랐어요. Pandas는 **이름**(`"vibration"`)으로 골라요.
-2. NumPy 배열은 숫자만 담았어요. Pandas는 글자 칸과 숫자 칸을 **한 표에 같이** 담아요.
+2. NumPy 배열은 숫자만 담았어요. 그래서 열 이름은 따로 읽었어요. Pandas는 글자 칸과 숫자 칸을 **한 표에 같이** 담아요.
 
-Pandas 안에도 NumPy가 들어 있어서 `nan`도 `axis`도 그대로 나와요. 다만 표준편차를 계산하는 방식이 조금 달라서(NumPy는 N으로, Pandas는 N-1로 나눠요) 같은 데이터도 값이 살짝 달라요. 04 단원 11-2에서 직접 비교해요.
+Pandas 안에도 NumPy가 들어 있어서 `nan`도 `axis`도 그대로 나와요. 다만 표준편차의 기본 분모가 달라서(NumPy는 N, Pandas는 N-1) 같은 데이터도 값이 조금 달라요. 04 단원 11-2에서 직접 비교해요.
